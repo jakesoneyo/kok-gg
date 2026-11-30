@@ -11,7 +11,8 @@ from app.summary.preprocess import MIN_BODY_CHARS, body_length, clean
 from app.summary.prompt import SYSTEM, build_user
 from app.summary.quote_verify import verify_quote
 
-MAX_OUTPUT_TOKENS = 1024
+# 1024에선 긴 README에서 Haiku의 JSON이 중간에 잘려 검증 실패(C7 평가 20건 중 2건) → 2048
+MAX_OUTPUT_TOKENS = 2048
 
 
 class SummaryOut(BaseModel):
