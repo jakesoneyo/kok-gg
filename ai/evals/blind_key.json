@@ -1,0 +1,82 @@
+{
+  "jarrodwatts/claude-hud": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "tamaratran/fast-jev-compaction": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "agenticnotetaking/arscontexta": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "EpicGames/unreal-engine-skills-for-claude-code-plugin": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "roboco-io/plugins": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "SimoneAvogadro/android-reverse-engineering-skill": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "danyuchn/asd-ste100-skill": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "zarazhangrui/codebase-to-course": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "chaseai-yt/claudex-loop": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "tradermonty/claude-trading-skills": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "karanb192/claude-code-hooks": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "shanraisshan/claude-code-hooks": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "win4r/claude-code-hooks": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "BotchetDig/workout-gate": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "cso1z/claude-ip-guard": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "Fluff421/custom-claude-skills": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "Skywork1234/claude-skills": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "michaelmarconi/marketplace": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "KangRyun/jasoseo-plugin": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "amondnet/yoonmoon": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-5"
+  }
+}
