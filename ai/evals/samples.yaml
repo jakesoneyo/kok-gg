@@ -1,0 +1,26 @@
+# 요약 모델 평가용 실제 공개 저장소 20개(PLAN C7). 원문 README는 실행 시 내려받는다.
+# kind: plugin | skill | hook | thin(README 빈약) | korean(한국어 README)
+samples:
+  - { repo: jarrodwatts/claude-hud, kind: plugin }
+  - { repo: tamaratran/fast-jev-compaction, kind: plugin }
+  - { repo: agenticnotetaking/arscontexta, kind: plugin }
+  - {
+      repo: EpicGames/unreal-engine-skills-for-claude-code-plugin,
+      kind: plugin,
+    }
+  - { repo: roboco-io/plugins, kind: plugin }
+  - { repo: SimoneAvogadro/android-reverse-engineering-skill, kind: skill }
+  - { repo: danyuchn/asd-ste100-skill, kind: skill }
+  - { repo: zarazhangrui/codebase-to-course, kind: skill }
+  - { repo: chaseai-yt/claudex-loop, kind: skill }
+  - { repo: tradermonty/claude-trading-skills, kind: skill }
+  - { repo: karanb192/claude-code-hooks, kind: hook }
+  - { repo: shanraisshan/claude-code-hooks, kind: hook }
+  - { repo: win4r/claude-code-hooks, kind: hook }
+  - { repo: BotchetDig/workout-gate, kind: hook }
+  - { repo: cso1z/claude-ip-guard, kind: hook }
+  - { repo: Fluff421/custom-claude-skills, kind: thin }
+  - { repo: Skywork1234/claude-skills, kind: thin }
+  - { repo: michaelmarconi/marketplace, kind: thin }
+  - { repo: KangRyun/jasoseo-plugin, kind: korean }
+  - { repo: amondnet/yoonmoon, kind: korean }
