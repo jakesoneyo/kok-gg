@@ -6,7 +6,9 @@ SELECT format('CREATE ROLE kok_app LOGIN PASSWORD %L', :'app_password')
 SELECT format('CREATE ROLE kok_ai LOGIN PASSWORD %L', :'ai_password')
  WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'kok_ai') \gexec
 
-CREATE EXTENSION IF NOT EXISTS vector; -- Neon: 확장 생성 권한 있는 롤로 실행 [미검증: 콘솔 생성 롤 권한]
+CREATE EXTENSION IF NOT EXISTS vector; -- Neon 소유자 롤(neondb_owner)로 생성 가능 확인(2026-12-01)
+-- PG16+: 슈퍼유저가 아닌 소유자(Neon)는 롤을 만들어도 SET ROLE 권한이 없어 AUTHORIZATION이 거부된다
+GRANT kok_ai TO CURRENT_USER;
 CREATE SCHEMA IF NOT EXISTS ai AUTHORIZATION kok_ai;
 
 -- public: kok_app이 소유·마이그레이션

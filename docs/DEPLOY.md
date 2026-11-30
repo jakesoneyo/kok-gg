@@ -17,10 +17,10 @@
      -v app_password="$KOK_APP_PASSWORD" -v ai_password="$KOK_AI_PASSWORD" \
      -f infra/db/bootstrap.sql
    ```
-   (`CREATE EXTENSION vector` 권한 오류가 나면 Neon 콘솔에서 확장을 먼저 켠다.)
+   (로컬에 psql이 없으면 `docker run --rm -i -v "$PWD/infra/db:/sql:ro" postgres:17-alpine psql …`로 같은 명령을 실행. Neon 소유자 롤로 `vector` 확장 생성과 롤 생성이 되는 것을 2026-12-01 확인.)
 3. 접속 문자열을 정리한다(비밀번호는 위 두 값):
-   - `DATABASE_URL` = `kok_app` + **풀러** 호스트(`-pooler`) + `?sslmode=require`
-   - `DIRECT_URL` = `kok_app` + **직결** 호스트 + `?sslmode=require` (마이그레이션·배치 advisory lock용, 풀러 불가)
+   - `DATABASE_URL` = `kok_app` + **풀러** 호스트(`-pooler`) + `?sslmode=verify-full` (node-pg는 `require`에 향후 동작 변경 경고를 띄운다)
+   - `DIRECT_URL` = `kok_app` + **직결** 호스트 + `?sslmode=verify-full` (마이그레이션·배치 advisory lock용, 풀러 불가)
    - `AI_DATABASE_URL` = `postgresql+psycopg://kok_ai:…@<직결 호스트>/<db>?sslmode=require`
 
 ## 2. 마이그레이션 + 데모 계정 시드 (로컬에서 1회)
