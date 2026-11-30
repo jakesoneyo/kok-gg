@@ -15,7 +15,10 @@ def test_voyage_embeds_1024_dims():
     from app.providers.voyage import VoyageClient
 
     s = get_settings()
-    vecs, tokens = VoyageClient(s.voyage_api_key).embed(["hook"], "query", s.embed_model)
+    # 한 단어 입력은 Voyage가 usage를 0으로 돌려줘서(2026-11-30 실측) 문장으로 보낸다
+    vecs, tokens = VoyageClient(s.voyage_api_key).embed(
+        ["This hook runs eslint on every edited file."], "query", s.embed_model
+    )
     assert len(vecs[0]) == 1024 and tokens > 0
 
 

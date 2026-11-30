@@ -11,7 +11,7 @@ import { errorMessage, forEachLimit, isoDay, isPause } from '../util';
 const BATCH = 50;
 const DAY_MS = 86_400_000;
 
-/** 주 시작(일요일) 기준 7칸 → (날짜, 증가량). week는 Unix 초로 가정 — [미검증], 라이브 캡처 후 확인. */
+/** 주 시작(일요일 00:00 UTC, Unix 초) 기준 7칸 → (날짜, 증가량). 형식은 2026-11-30 라이브 캡처로 확인. */
 export function officialDays(
   weeks: readonly StarWeek[],
   asOf: string,

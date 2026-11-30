@@ -504,7 +504,7 @@ export class HttpGithubClient extends GithubClient {
     return readCapped(res);
   }
 
-  /** 응답 형식은 문서 기준(`{week,total,days[7]}`, 최신 주부터) — 실제 캡처 전까지 [미검증]. */
+  /** `{week,total,days[7]}`, 최신 주(진행 중인 이번 주 포함)부터 — 실제 응답은 test/fixtures/github/star-history.json. */
   async starHistory(owner: string, repo: string): Promise<StarWeek[]> {
     const body = await this.json(
       'core',

@@ -128,12 +128,12 @@ flowchart TD
 | qualify       | `GET /repos/{o}/{r}/git/trees/{sha}?recursive=1`        | core 5000/h                  | 신규 후보 수(≤ 300)                  |
 | snapshot      | GraphQL `nodes(ids:)` 100개씩                           | GraphQL 점수 5000/h          | 20 쿼리(≈20~40점)                    |
 | star-history  | `GET /repos/{o}/{r}/stargazers/history` page=1          | core                         | 신규 + 2000/7 ≈ 300~600              |
-| fetch-content | 트리 1 + 관련 파일 raw 조회                             | core(+raw [미검증])          | headSha 변경 저장소(≈10~~20%) × 1~~8 |
+| fetch-content | 트리 1 + 관련 파일 raw 조회                             | core(raw는 미차감, 실측)     | headSha 변경 저장소(≈10~~20%) × 1~~8 |
 | **합계 core** |                                                         |                              | **≤ 2,500 / 5,000 per hour**         |
 
 - 인증은 **fine-grained PAT(공개 저장소 읽기 전용)** `GITHUB_TOKEN_INGEST`. Actions 기본 `GITHUB_TOKEN`은 저장소당 1000/h이고 코드 검색에 쓰기 애매하므로 쓰지 않는다.
 - 클라이언트(`github.client.ts`, native `fetch`): 리소스별 토큰 버킷, `x-ratelimit-remaining/reset` 추적, 403/429·`retry-after` 지수 백오프, Star History의 `422`("spammed")도 백오프 대상. 동시 요청 ≤ 4(2차 한도 100 동시 대비 넉넉하게).
-- 파일 원문: 우선 `raw.githubusercontent.com/{o}/{r}/{sha}/{path}`(core 미차감으로 알려져 있음 **[미검증]**) — 같은 스모크가 `/rate_limit` 전후 차이로 측정한다., 실패 시 `GET /repos/{o}/{r}/contents/{path}?ref={sha}`. 파일당 256KB, 항목당 2MB, 200파일 상한. 256KB 초과는 트리 `size`로 호출 전에 거르고(증거 JSON·요약 원문 후보), 클라이언트도 `content-length`·스트림 누적으로 읽기를 중단해 `null`을 돌려준다(REVIEW Y9). GitHub에서 온 문자열의 NUL(`\0`)은 클라이언트·마켓플레이스 JSON 파싱 결과·원문 저장 직전에 제거한다 — Postgres text/jsonb가 거부하기 때문(REVIEW B4). 마켓플레이스 `owner/name`의 `.`·`..` 세그먼트는 거부하고 `getRepo`는 세그먼트별로 인코딩(REVIEW Y10).
+- 파일 원문: 우선 `raw.githubusercontent.com/{o}/{r}/{sha}/{path}`(core 미차감 — 2026-11-30 라이브 스모크에서 `/rate_limit` 전후 차이 0으로 확인, `test/fixtures/github/raw-rate-limit.json`), 실패 시 `GET /repos/{o}/{r}/contents/{path}?ref={sha}`. 파일당 256KB, 항목당 2MB, 200파일 상한. 256KB 초과는 트리 `size`로 호출 전에 거르고(증거 JSON·요약 원문 후보), 클라이언트도 `content-length`·스트림 누적으로 읽기를 중단해 `null`을 돌려준다(REVIEW Y9). GitHub에서 온 문자열의 NUL(`\0`)은 클라이언트·마켓플레이스 JSON 파싱 결과·원문 저장 직전에 제거한다 — Postgres text/jsonb가 거부하기 때문(REVIEW B4). 마켓플레이스 `owner/name`의 `.`·`..` 세그먼트는 거부하고 `getRepo`는 세그먼트별로 인코딩(REVIEW Y10).
 - 트리 응답 `truncated: true`(초대형 저장소)면 그 저장소는 `TOO_LARGE`로 표시하고 건너뜀.
 
 ### 3.4 판별 · 마켓플레이스 펼치기
@@ -164,7 +164,16 @@ flowchart TD
 | `official_added` | 공식 Star History `days[]`                                          | 그날 생긴 스타 중 **지금도 남은 것**(GitHub 공학 블로그: 언스타 시 기록 삭제) → 과거 값이 줄 수 있음 |
 | `external_added` | OSS Insight `stargazers/history?per=day` **[미검증: per=day 지원]** | 제3자 집계. 선택                                                                                     |
 
-**공식 Star History 응답(문서 확인)**: `GET /repos/{owner}/{repo}/stargazers/history`, `per_page`(최대 30)·`page`(최대 100), 최신 주부터 과거로. 원소 `{ week: integer, total: integer, days: integer[7] }`, `days`는 **일요일 시작**, 주·일 경계는 **UTC 보장 안 됨**. 공개 저장소는 무인증 가능하다는 보도가 있으나 우리는 PAT로 core 한도 안에서 호출. **[미검증]** `week`가 Unix 초(커밋 활동 API와 동일 형식)인지, 이번 주(부분) 포함 여부 → PLAN C4-0에서 실제 응답 캡처 후 픽스처화. **C4 상태(2026-11-26)**: 토큰이 없어 캡처 보류 — 클라이언트(`github.client.ts`)와 `officialDays()`는 문서 기준(`week` = Unix 초, 일요일 시작)으로 작성했고 형식이 다르면 zod가 `PARSE_ERROR`로 드러낸다. 토큰 확보 후 `GITHUB_LIVE_TOKEN=… npx jest --config ./test/jest-e2e.json github-live`(opt-in 스모크)가 `test/fixtures/github/*.json`을 캡처한다.
+**공식 Star History 응답(문서 확인)**: `GET /repos/{owner}/{repo}/stargazers/history`, `per_page`(최대 30)·`page`(최대 100), 최신 주부터 과거로. 원소 `{ week: integer, total: integer, days: integer[7] }`, `days`는 **일요일 시작**, 주·일 경계는 **UTC 보장 안 됨**. 공개 저장소는 무인증 가능하다는 보도가 있으나 우리는 PAT로 core 한도 안에서 호출.
+
+**라이브 캡처로 확인(2026-11-30, `anthropics/claude-code`, `test/fixtures/github/star-history.json`)**:
+
+- `week`는 **Unix 초**, 값은 **일요일 00:00 UTC**(예: `1795910400` = 2026-11-29 일). 이 표본에서는 경계가 UTC 자정과 일치했다.
+- **진행 중인 이번 주(부분)도 첫 원소로 포함**된다(`days: [125, 5, 0, …]`) → `officialDays()`가 `day < asOf`로 당일 부분값을 버리는 처리가 필요하고, 실제로 그렇게 동작한다(픽스처 기반 단위 테스트).
+- 주마다 `sum(days) == total`.
+- 무인증 호출도 200(`x-ratelimit-limit: 60`), PAT 호출은 `x-ratelimit-resource: core`(5000/h)에서 차감 → 설계대로 PAT 사용.
+
+재캡처: `GITHUB_LIVE_TOKEN=… npx jest --config ./test/jest-e2e.json github-live`(opt-in 스모크).
 
 - 백필 깊이: **page=1(최근 30주)만**. 트렌딩 30일 + 직전 30일 = 60일이면 충분. 차트는 30주 + 이후 자체 스냅샷.
 - 공식 값은 `day < as_of`만 저장(당일은 부분값).
@@ -230,12 +239,12 @@ score  = round( 1000 · N · A^β · pen , 4 )
 
 ### 5.2 검증 예시 (단위 테스트 표에 그대로 넣는다)
 
-| 저장소                       | S_t    | 7일 gain       | Gp  | 나이 | N     | A^β     | pen  | score(7d) |
-| ---------------------------- | ------ | -------------- | --- | ---- | ----- | ------- | ---- | --------- |
-| A: 소형 꾸준 성장            | 50     | 40 (균등)      | 5   | 90일 | 0.545 | 2.0     | 1    | ≈ 1090    |
-| B: 대형                      | 20,000 | 300 (균등)     | 280 | 2년  | 0.305 | 1.035   | 1    | ≈ 315     |
+| 저장소                       | S_t    | 7일 gain       | Gp  | 나이 | N     | A^β     | pen   | score(7d) |
+| ---------------------------- | ------ | -------------- | --- | ---- | ----- | ------- | ----- | --------- |
+| A: 소형 꾸준 성장            | 50     | 40 (균등)      | 5   | 90일 | 0.545 | 2.0     | 1     | ≈ 1090    |
+| B: 대형                      | 20,000 | 300 (균등)     | 280 | 2년  | 0.305 | 1.035   | 1     | ≈ 315     |
 | C: 신규 런칭 급등            | 415    | 400, 10, 5, 0… | —   | 3일  | 5.93  | 1(신규) | 0.454 | ≈ 2693    |
-| D: 데이터 공백(커버리지 4/7) | —      | —              | —   | —    | —     | —       | —    | `null`    |
+| D: 데이터 공백(커버리지 4/7) | —      | —              | —   | —    | —     | —       | —     | `null`    |
 
 C가 여전히 1위인 것은 의도다 — 3일에 415★는 실제로 뜨는 것. 감점은 "그다음 날부터 하루 +5인데 1주 내내 1위"를 막는다(감점 없으면 ≈ 5930).
 
@@ -295,8 +304,8 @@ files[] ─► extractTargets()  ─► Target[] { region, filePath, text, lineO
 | `R12_MCP_EXTERNAL_SERVER`        | 주의        | mcp                | `.mcp.json`/`mcpServers`에 서버 존재 → **"외부 MCP 서버 연결"** 태그. 원격 `url`이 비루프백이면 호스트 표시                                                                                                                                                  | MCP 설정 없음                                                       |
 | `R13_UNPINNED_PACKAGE_EXEC`      | 주의        | shell·mcp          | `npx -y some-pkg`, `uvx tool`, `bunx x`, `pipx run x`                                                                                                                                                                                                        | `npx -y @scope/pkg@1.2.3`, `uvx tool==0.4.1`                        |
 | `R14_MARKETPLACE_COMMAND_SOURCE` | 주의        | marketplace        | `"source": {"source": "command", "command": "…"}`                                                                                                                                                                                                            | `github`/상대경로 소스                                              |
-| `R15_HIDDEN_UNICODE`             | 위험 / 주의 | 전 영역            | 위험: 양방향 제어문자 U+202A–202E, U+2066–2069 (Trojan Source), Unicode Tag U+E0000–E007F(ASCII 스머글링, 깃발 이모지 시퀀스 제외) / 주의: 제로폭·방향 표식 U+200B–200F, U+2060–2064, 파일 중간 U+FEFF                                                                                                                                                                    | 일반 한글·이모지                                                    |
-| `R16_OPAQUE_BINARY`              | 주의        | script             | `bin/`·훅 참조 파일이 바이너리(앞 8KB에 NUL) 또는 크기 상한 초과 → "분석 불가 실행파일". **설정 JSON·SKILL.md가 잘림·NUL·파싱 불가여도 같은 규칙으로 표기(fail-closed: 읽지 못한 설정 파일은 SAFE가 될 수 없다)**                                                                                                                                                                      | 텍스트 스크립트                                                     |
+| `R15_HIDDEN_UNICODE`             | 위험 / 주의 | 전 영역            | 위험: 양방향 제어문자 U+202A–202E, U+2066–2069 (Trojan Source), Unicode Tag U+E0000–E007F(ASCII 스머글링, 깃발 이모지 시퀀스 제외) / 주의: 제로폭·방향 표식 U+200B–200F, U+2060–2064, 파일 중간 U+FEFF                                                       | 일반 한글·이모지                                                    |
+| `R16_OPAQUE_BINARY`              | 주의        | script             | `bin/`·훅 참조 파일이 바이너리(앞 8KB에 NUL) 또는 크기 상한 초과 → "분석 불가 실행파일". **설정 JSON·SKILL.md가 잘림·NUL·파싱 불가여도 같은 규칙으로 표기(fail-closed: 읽지 못한 설정 파일은 SAFE가 될 수 없다)**                                            | 텍스트 스크립트                                                     |
 
 - MCP stdio 서버가 `${CLAUDE_PLUGIN_ROOT}/server.js` 같은 플러그인 내부 파일을 가리키면 그 파일도 script 영역으로 검사(훅 참조와 같은 해석기).
 - **알려진 상한**(방법론 페이지에 공개): 참조 깊이 1(스크립트가 import하는 파일은 미추적), 문자열 조립·변수 간접 참조로 만든 명령은 못 잡음, 자연어 지시(SKILL.md 본문 "~를 업로드하라")의 의도는 판단하지 않음.
@@ -526,7 +535,7 @@ kok-gg/
 | `GITHUB_TOKEN_INGEST` · `MAX_TRACKED_REPOS` · `MAX_ITEMS_PER_REPO` · `GITHUB_CORE_RESERVE` · `EXTERNAL_STAR_SOURCE` · `EXTERNAL_STAR_SOURCE_UNTIL`                      | batch              |
 | `GH_DISPATCH_TOKEN` · `GH_DISPATCH_REPO` · `GH_DISPATCH_WORKFLOW`                                                                                                       | backend(수동 실행) |
 | `ANTHROPIC_API_KEY` · `VOYAGE_API_KEY` · `SUMMARY_MODEL` · `ANSWER_MODEL` · `EMBED_MODEL` · `RERANK_MODEL` · `DAILY_AI_BUDGET_USD` · `AI_BUDGET_SPLIT` · `MODEL_PRICES` | ai                 |
-| `VITE_API_BASE_URL` · `VITE_ISSUES_REPO` · `VITE_DEMO_ADMIN_READONLY`                                                                                                                           | frontend(Vercel)   |
+| `VITE_API_BASE_URL` · `VITE_ISSUES_REPO` · `VITE_DEMO_ADMIN_READONLY`                                                                                                   | frontend(Vercel)   |
 
 ### 12.2 Phase 1 — 무료
 
