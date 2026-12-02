@@ -89,7 +89,7 @@ cd ai && KOK_LIVE_SMOKE=1 ANTHROPIC_API_KEY=… VOYAGE_API_KEY=… pytest tests/
 2. 즉시 한 번 더 실행 → 외부 호출 최소·행 수 불변(멱등) 확인.
 3. 데모 북마크 복원: `cd backend && DATABASE_URL="$DIRECT_URL" npm run seed:demo-reset` (실데이터가 생긴 뒤 — 북마크 3개 + 등급 변경 1건).
 4. 검색 평가: `ai/evals/search_eval.yaml`의 `relevant` 라벨을 실데이터 기준으로 채운 뒤 지표를 README에 기록(아래 "남은 작업").
-5. **승인 게이트**: 라이브 URL·리뷰 요약을 보고 승인 → `MAX_TRACKED_REPOS` 상향. 크론(`0 18 * * *` UTC)은 워크플로가 기본 브랜치에 있으면 자동으로 돈다(끄려면 Actions에서 Ingest 워크플로 Disable).
+5. **승인 게이트**: 라이브 URL·리뷰 요약을 보고 승인 → `MAX_TRACKED_REPOS` 상향. 크론(`0 18 * * *` UTC)은 워크플로가 기본 브랜치에 있으면 자동으로 돈다. **배포 전 매일 실패하던 크론을 2026-12-02 비활성화해 뒀으므로 이 단계에서 `gh workflow enable Ingest`로 다시 켠다.**
 
 ## 7. 배포 후 점검
 
