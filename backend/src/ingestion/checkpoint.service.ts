@@ -67,19 +67,23 @@ export class CheckpointService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * 단계를 시작한다. 이미 DONE이면 null(건너뜀). RUNNING(강제 종료 흔적)·PAUSED·FAILED는 저장된 커서·통계를 이어받는다.
+   * 단계를 시작한다. 이미 DONE이면 null(건너뜀) — 단 `rerun`이면 처음부터 다시 돈다(커서·통계 초기화).
+   * RUNNING(강제 종료 흔적)·PAUSED·FAILED는 저장된 커서·통계를 이어받는다.
+   * @param rerun 이번 실행에서 앞 단계가 다시 돌아 입력이 바뀌었는가(호출자 판단)
    */
   async open(
     runId: number,
     stage: StageName,
     asOf: string,
+    rerun = false,
   ): Promise<StageContext | null> {
     const row = await this.prisma.ingestionStage.upsert({
       where: { runId_stage: { runId, stage } },
       create: { runId, stage },
       update: {},
     });
-    if (row.status === 'DONE') return null;
+    if (row.status === 'DONE' && !rerun) return null;
+    const fresh = row.status === 'DONE';
     await this.prisma.ingestionStage.update({
       where: { runId_stage: { runId, stage } },
       data: {
@@ -94,8 +98,8 @@ export class CheckpointService {
       runId,
       stage,
       asOf,
-      (row.cursor as Cursor) ?? null,
-      toStats(row.stats),
+      fresh ? null : ((row.cursor as Cursor) ?? null),
+      toStats(fresh ? {} : row.stats),
     );
   }
 

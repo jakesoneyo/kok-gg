@@ -228,6 +228,12 @@ describe('수집 파이프라인 통합', () => {
     expect(await app.prisma.repo.count({ where: { status: 'TRACKED' } })).toBe(
       3,
     );
+    // 재개로 QUALIFY가 다시 돌았으니 첫 실행에서 덜 채워진 채 DONE이던 SNAPSHOT도 다시 돌아 3개 모두 스냅샷이 있다
+    expect(
+      await app.prisma.repoStarDay.count({
+        where: { day: day(D1), snapshotTotal: { not: null } },
+      }),
+    ).toBe(3);
   });
 
   it('IT-5: 마켓플레이스 상대경로·github·npm·command 혼합 → Item·Candidate·UNSUPPORTED·R14', async () => {

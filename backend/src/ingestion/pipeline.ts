@@ -123,17 +123,27 @@ export class IngestionPipeline {
       requested.length ? requested : this.stages.map((s) => s.name),
     );
     const results: Record<string, 'DONE' | 'PAUSED' | 'FAILED'> = {};
+    // 이번 실행에서 앞 단계가 실제로 돌았으면(재개 포함) 뒤의 DONE 단계도 다시 돈다 — 실패한 앞 단계 탓에
+    // 빈 입력으로 끝났던 단계가 영영 갱신되지 않는 일을 막는다(2026-12-02 첫 실수집: QUALIFY 실패 뒤 재개 시
+    // SNAPSHOT 이후가 0건 DONE으로 건너뛰어짐). 쓰기가 모두 자연키 upsert라 다시 돌아도 안전하다.
+    let upstreamRan = false;
 
     for (const stage of this.stages) {
       if (!wanted.has(stage.name)) {
         await this.checkpoint.markSkipped(run.id, stage.name);
         continue;
       }
-      const ctx = await this.checkpoint.open(run.id, stage.name, asOf);
+      const ctx = await this.checkpoint.open(
+        run.id,
+        stage.name,
+        asOf,
+        upstreamRan,
+      );
       if (!ctx) {
         results[stage.name] = 'DONE';
         continue;
       }
+      upstreamRan = true;
       const before = this.github.usage();
       let status: 'DONE' | 'PAUSED' | 'FAILED' = 'DONE';
       let error: string | undefined;
