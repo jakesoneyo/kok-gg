@@ -93,8 +93,9 @@ class SearchService:
             rows = c.execute(
                 text(
                     "SELECT id FROM public.item WHERE status = 'ACTIVE' "
-                    "AND (CAST(:k AS text) IS NULL OR kind = :k) "
-                    "AND (CAST(:l AS text) IS NULL OR current_level = :l)"
+                    # kind·current_level은 Prisma enum — text 파라미터와 비교하려면 컬럼 쪽을 캐스트
+                    "AND (CAST(:k AS text) IS NULL OR kind::text = :k) "
+                    "AND (CAST(:l AS text) IS NULL OR current_level::text = :l)"
                 ),
                 {"k": kind, "l": level},
             )
@@ -107,8 +108,8 @@ class SearchService:
             rows = c.execute(
                 text(
                     "SELECT e.item_id FROM ai.item_embedding e JOIN public.item i ON i.id = e.item_id "
-                    "WHERE i.status = 'ACTIVE' AND (CAST(:k AS text) IS NULL OR i.kind = :k) "
-                    "AND (CAST(:l AS text) IS NULL OR i.current_level = :l) "
+                    "WHERE i.status = 'ACTIVE' AND (CAST(:k AS text) IS NULL OR i.kind::text = :k) "
+                    "AND (CAST(:l AS text) IS NULL OR i.current_level::text = :l) "
                     "ORDER BY e.embedding <=> CAST(:v AS vector) LIMIT :n"
                 ),
                 {"k": kind, "l": level, "v": vec_literal(vec), "n": CANDIDATES},

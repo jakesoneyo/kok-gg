@@ -16,9 +16,12 @@ from alembic import command
 BOOTSTRAP = Path(__file__).resolve().parents[2] / "infra/db/bootstrap.sql"
 
 PUBLIC_DDL = """
+CREATE TYPE public."ItemKind" AS ENUM ('PLUGIN', 'SKILL', 'HOOK');
+CREATE TYPE public."ItemStatus" AS ENUM ('ACTIVE', 'REMOVED');
+CREATE TYPE public."RiskLevel" AS ENUM ('SAFE', 'CAUTION', 'DANGER');
 CREATE TABLE public.item (
-  id integer PRIMARY KEY, kind text NOT NULL, name text NOT NULL, description text,
-  status text NOT NULL DEFAULT 'ACTIVE', current_level text
+  id integer PRIMARY KEY, kind "ItemKind" NOT NULL, name text NOT NULL, description text,
+  status "ItemStatus" NOT NULL DEFAULT 'ACTIVE', current_level "RiskLevel"
 );
 CREATE TABLE public.item_source_doc (
   item_id integer PRIMARY KEY, path text NOT NULL, content text NOT NULL,
