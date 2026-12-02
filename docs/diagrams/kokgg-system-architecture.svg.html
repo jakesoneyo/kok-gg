@@ -1,0 +1,456 @@
+<svg
+  width="100%"
+  style="
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    margin: 16px auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  "
+  viewBox="0 0 680 632"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="kokgg-system-architecture-title kokgg-system-architecture-desc"
+>
+  <title id="kokgg-system-architecture-title">kok.gg 시스템 아키텍처</title>
+  <desc id="kokgg-system-architecture-desc">
+    브라우저는 NestJS 하나만 호출하고, NestJS와 배치 CLI는 X-Internal-Token으로
+    FastAPI를 부르며, 하나의 Neon Postgres 안에서 public 스키마는 kok_app만, ai
+    스키마는 kok_ai만 쓰고 상대 스키마는 지정된 테이블·뷰만 SELECT하는 구조.
+  </desc>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;display=swap");
+    .dd-n {
+      font-family:
+        "Geist", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic",
+        sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      fill: #2d3142;
+    }
+    .dd-k {
+      font-family:
+        "Geist", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic",
+        sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      fill: #4f5d75;
+    }
+    .dd-kl {
+      font-family:
+        "Geist", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic",
+        sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      fill: #4f5d75;
+    }
+    .dd-s {
+      font-family:
+        "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 9px;
+      font-weight: 400;
+      fill: #4f5d75;
+    }
+    .dd-l {
+      font-family:
+        "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 8px;
+      font-weight: 400;
+      fill: #7a8399;
+      letter-spacing: 0.06em;
+    }
+    .dd-e {
+      font-family:
+        "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 8px;
+      font-weight: 500;
+      fill: #4f5d75;
+      letter-spacing: 0.14em;
+    }
+    .dd-c {
+      font-family: "Instrument Serif", "Noto Serif KR", serif;
+      font-style: italic;
+      font-size: 14px;
+      fill: #4f5d75;
+    }
+    .dd-m {
+      text-anchor: middle;
+    }
+    .dd-b {
+      font-weight: 600;
+      fill: #2d3142;
+    }
+    .dd-soft {
+      fill: #7a8399;
+    }
+    .dd-link {
+      fill: #2e5aa8;
+    }
+    .dd-acc {
+      fill: #eb6c36;
+    }
+  </style>
+  <defs>
+    <marker
+      id="arch-arrow"
+      markerWidth="8"
+      markerHeight="6"
+      refX="7"
+      refY="3"
+      orient="auto"
+    >
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75" />
+    </marker>
+    <marker
+      id="arch-arrow-accent"
+      markerWidth="8"
+      markerHeight="6"
+      refX="7"
+      refY="3"
+      orient="auto"
+    >
+      <polygon points="0 0, 8 3, 0 6" fill="#eb6c36" />
+    </marker>
+    <marker
+      id="arch-arrow-link"
+      markerWidth="8"
+      markerHeight="6"
+      refX="7"
+      refY="3"
+      orient="auto"
+    >
+      <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5" />
+  <rect
+    x="184"
+    y="288"
+    width="448"
+    height="156"
+    rx="8"
+    fill="rgba(45,49,66,0.03)"
+    stroke="#4f5d75"
+    stroke-width="1"
+  />
+  <rect x="224" y="292" width="128" height="12" rx="2" fill="#f5f5f5" />
+  <text x="288" y="301" class="dd-e dd-m">NEON POSTGRES · 1 DB</text>
+  <line
+    x1="120"
+    y1="152"
+    x2="184"
+    y2="152"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <line
+    x1="376"
+    y1="160"
+    x2="472"
+    y2="160"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <line
+    x1="496"
+    y1="104"
+    x2="496"
+    y2="72"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <line
+    x1="600"
+    y1="104"
+    x2="600"
+    y2="72"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <path
+    d="M184,224 H76 Q68,224 68,232 V500"
+    fill="none"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <line
+    x1="184"
+    y1="528"
+    x2="120"
+    y2="528"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <path
+    d="M376,528 H640 Q648,528 648,520 V216"
+    fill="none"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <line
+    x1="208"
+    y1="240"
+    x2="208"
+    y2="320"
+    stroke="#4f5d75"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow)"
+  />
+  <line
+    x1="280"
+    y1="488"
+    x2="280"
+    y2="428"
+    stroke="#4f5d75"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow)"
+  />
+  <line
+    x1="568"
+    y1="216"
+    x2="568"
+    y2="320"
+    stroke="#4f5d75"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow)"
+  />
+  <path
+    d="M344,240 V256 Q344,264 352,264 H448 Q456,264 456,272 V320"
+    fill="none"
+    stroke="#4f5d75"
+    stroke-width="1"
+    stroke-dasharray="4,3"
+    marker-end="url(#arch-arrow)"
+  />
+  <path
+    d="M496,216 V272 Q496,280 488,280 H464 a8,8 0 0,0 -16,0 H368 Q360,280 360,288 V320"
+    fill="none"
+    stroke="#4f5d75"
+    stroke-width="1"
+    stroke-dasharray="4,3"
+    marker-end="url(#arch-arrow)"
+  />
+  <rect x="124" y="132" width="56" height="12" rx="2" fill="#f5f5f5" />
+  <text x="152" y="141" class="dd-l dd-m dd-link">HTTPS /api</text>
+  <rect x="380" y="140" width="88" height="12" rx="2" fill="#f5f5f5" />
+  <text x="424" y="149" class="dd-l dd-m dd-link">X-Internal-Token</text>
+  <rect x="78" y="204" width="96" height="12" rx="2" fill="#f5f5f5" />
+  <text x="126" y="213" class="dd-l dd-m dd-link">workflow_dispatch</text>
+  <rect x="136" y="506" width="32" height="16" rx="2" fill="#f5f5f5" />
+  <text x="152" y="518" class="dd-kl dd-m dd-link">수집</text>
+  <rect x="440" y="508" width="136" height="12" rx="2" fill="#f5f5f5" />
+  <text x="508" y="517" class="dd-l dd-m dd-link">
+    POST /internal/jobs/sync
+  </text>
+  <rect x="384" y="24" width="128" height="48" rx="6" fill="#f5f5f5" />
+  <rect
+    x="384"
+    y="24"
+    width="128"
+    height="48"
+    rx="6"
+    fill="rgba(45,49,66,0.03)"
+    stroke="rgba(45,49,66,0.30)"
+    stroke-width="1"
+  />
+  <text x="448" y="44" class="dd-n dd-m">Voyage AI</text>
+  <text x="448" y="60" class="dd-s dd-m">embed · rerank</text>
+  <rect x="536" y="24" width="128" height="48" rx="6" fill="#f5f5f5" />
+  <rect
+    x="536"
+    y="24"
+    width="128"
+    height="48"
+    rx="6"
+    fill="rgba(45,49,66,0.03)"
+    stroke="rgba(45,49,66,0.30)"
+    stroke-width="1"
+  />
+  <text x="600" y="44" class="dd-n dd-m">Claude API</text>
+  <text x="600" y="60" class="dd-s dd-m">summary · answer</text>
+  <rect x="16" y="120" width="104" height="64" rx="6" fill="#f5f5f5" />
+  <rect
+    x="16"
+    y="120"
+    width="104"
+    height="64"
+    rx="6"
+    fill="rgba(79,93,117,0.10)"
+    stroke="#7a8399"
+    stroke-width="1"
+  />
+  <text x="68" y="146" class="dd-n dd-m">브라우저</text>
+  <text x="68" y="162" class="dd-s dd-m">Vite SPA</text>
+  <text x="68" y="174" class="dd-s dd-m">Vercel</text>
+  <rect x="184" y="104" width="192" height="136" rx="6" fill="#f5f5f5" />
+  <rect
+    x="184"
+    y="104"
+    width="192"
+    height="136"
+    rx="6"
+    fill="rgba(235,108,54,0.08)"
+    stroke="#eb6c36"
+    stroke-width="1"
+  />
+  <text x="196" y="128" class="dd-n">NestJS 11 + Prisma</text>
+  <text x="196" y="144" class="dd-s">Render Docker #1</text>
+  <line
+    x1="196"
+    y1="154"
+    x2="364"
+    y2="154"
+    stroke="rgba(235,108,54,0.30)"
+    stroke-width="0.8"
+  />
+  <text x="196" y="170" class="dd-s">Zod pipe · ExceptionFilter</text>
+  <text x="196" y="184" class="dd-s">Throttler · CacheControl</text>
+  <text x="196" y="198" class="dd-s">auth · catalog · trending</text>
+  <text x="196" y="212" class="dd-s">bookmarks · admin · search</text>
+  <text x="196" y="226" class="dd-s">security engine · trend algo</text>
+  <rect x="472" y="104" width="192" height="112" rx="6" fill="#f5f5f5" />
+  <rect
+    x="472"
+    y="104"
+    width="192"
+    height="112"
+    rx="6"
+    fill="#ffffff"
+    stroke="#2d3142"
+    stroke-width="1"
+  />
+  <text x="484" y="128" class="dd-n">FastAPI</text>
+  <text x="484" y="144" class="dd-s">Render Docker #2</text>
+  <line
+    x1="484"
+    y1="154"
+    x2="652"
+    y2="154"
+    stroke="rgba(45,49,66,0.12)"
+    stroke-width="0.8"
+  />
+  <text x="484" y="170" class="dd-s">search: Kiwi BM25 + pgvector</text>
+  <text x="484" y="184" class="dd-s">RRF(k=60) + rerank</text>
+  <text x="484" y="198" class="dd-s">summary · budget</text>
+  <rect x="200" y="320" width="192" height="108" rx="6" fill="#f5f5f5" />
+  <rect
+    x="200"
+    y="320"
+    width="192"
+    height="108"
+    rx="6"
+    fill="rgba(45,49,66,0.05)"
+    stroke="#4f5d75"
+    stroke-width="1"
+  />
+  <text x="212" y="344" class="dd-n">public 스키마</text>
+  <text x="212" y="362" class="dd-s">owner Prisma · write kok_app</text>
+  <text x="212" y="380" class="dd-s dd-soft">kok_ai may SELECT:</text>
+  <text x="212" y="394" class="dd-s dd-soft">
+    item · repo · item_source_doc
+  </text>
+  <rect x="424" y="320" width="192" height="108" rx="6" fill="#f5f5f5" />
+  <rect
+    x="424"
+    y="320"
+    width="192"
+    height="108"
+    rx="6"
+    fill="rgba(45,49,66,0.05)"
+    stroke="#4f5d75"
+    stroke-width="1"
+  />
+  <text x="436" y="344" class="dd-n">ai 스키마 + pgvector</text>
+  <text x="436" y="362" class="dd-s">owner Alembic · write kok_ai</text>
+  <text x="436" y="380" class="dd-s dd-soft">kok_app may SELECT:</text>
+  <text x="436" y="394" class="dd-s dd-soft">v_item_summary_public</text>
+  <text x="436" y="408" class="dd-s dd-soft">v_ai_usage_daily</text>
+  <rect x="184" y="488" width="192" height="80" rx="6" fill="#f5f5f5" />
+  <rect
+    x="184"
+    y="488"
+    width="192"
+    height="80"
+    rx="6"
+    fill="#ffffff"
+    stroke="#2d3142"
+    stroke-width="1"
+  />
+  <text x="196" y="512" class="dd-n">배치 CLI</text>
+  <text x="196" y="528" class="dd-s">GitHub Actions · 18:00 UTC</text>
+  <text x="196" y="542" class="dd-s">node dist/cli.js ingest</text>
+  <text x="196" y="556" class="dd-s">image: GHCR (same as API)</text>
+  <rect x="16" y="500" width="104" height="56" rx="6" fill="#f5f5f5" />
+  <rect
+    x="16"
+    y="500"
+    width="104"
+    height="56"
+    rx="6"
+    fill="rgba(45,49,66,0.03)"
+    stroke="rgba(45,49,66,0.30)"
+    stroke-width="1"
+  />
+  <text x="68" y="524" class="dd-n dd-m">GitHub API</text>
+  <text x="68" y="540" class="dd-s dd-m">REST · GraphQL</text>
+  <line
+    x1="16"
+    y1="588"
+    x2="664"
+    y2="588"
+    stroke="rgba(45,49,66,0.10)"
+    stroke-width="0.8"
+  />
+  <text x="16" y="612" class="dd-e">LEGEND</text>
+  <line
+    x1="76"
+    y1="608"
+    x2="104"
+    y2="608"
+    stroke="#4f5d75"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow)"
+  />
+  <text x="112" y="612" class="dd-k">쓰기 (소유 롤)</text>
+  <line
+    x1="216"
+    y1="608"
+    x2="244"
+    y2="608"
+    stroke="#4f5d75"
+    stroke-width="1"
+    stroke-dasharray="4,3"
+    marker-end="url(#arch-arrow)"
+  />
+  <text x="252" y="612" class="dd-k">SELECT 전용 GRANT</text>
+  <line
+    x1="392"
+    y1="608"
+    x2="420"
+    y2="608"
+    stroke="#2e5aa8"
+    stroke-width="1.2"
+    marker-end="url(#arch-arrow-link)"
+  />
+  <text x="428" y="612" class="dd-k">HTTP 호출</text>
+  <rect
+    x="520"
+    y="602"
+    width="20"
+    height="12"
+    rx="2"
+    fill="rgba(235,108,54,0.08)"
+    stroke="#eb6c36"
+    stroke-width="1"
+  />
+  <text x="548" y="612" class="dd-k">유일한 공개 API</text>
+</svg>

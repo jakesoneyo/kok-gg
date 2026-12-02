@@ -26,3 +26,7 @@ __pycache__
 .vscode/*
 !.vscode/extensions.json
 ai/evals/.cache/
+
+# --- 학습팩 PDF (아카이브는 _portfolio-index/pdf/, 공부/에 별도 보관 — 레포엔 md만) ---
+/STUDY*.pdf
+/INTERVIEW*.pdf
