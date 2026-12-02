@@ -111,10 +111,10 @@ cd ai && KOK_LIVE_SMOKE=1 ANTHROPIC_API_KEY=… VOYAGE_API_KEY=… pytest tests/
 - 데모 방문자가 북마크를 쌓으므로 주기적으로 `npm run seed:demo-reset`(데모 계정의 북마크만 초기화).
 - Render 무료는 워크스페이스당 월 750시간 — 소진되면 월말까지 정지(README 한계에 명시). 공개 런칭은 Phase 2(AWS) 이후 권장(PLAN C8).
 
-## 남은 작업 (키·승인 필요)
+## 남은 작업
 
-- Neon·Render·Vercel 프로비저닝, GHCR 첫 게시, Actions 시크릿 등록
-- 라이브 스모크 2종(GitHub·Voyage/Claude), 첫 수집 완주·멱등 확인
-- 검색 평가 정답 라벨(`ai/evals/search_eval.yaml`)과 지표 표(BM25 / 벡터 / 하이브리드 / +재순위 Recall@10·MRR) — 실데이터 색인과 Voyage 키 필요
-- C7 요약 모델 평가 결과 반영 후 `SUMMARY_MODEL`·`ANSWER_MODEL` 확정
-- 스크린샷·데모 GIF, 라이브 URL을 README에 반영
+Phase 1 배포는 2026-12-02에 끝났다(Neon·Render 2개·Vercel·GHCR·Actions 시크릿·Ingest 크론, 배포 후 점검 통과).
+
+- 검색 평가 정답 라벨(`ai/evals/search_eval.yaml`)과 지표 표(BM25 / 벡터 / 하이브리드 / +재순위 Recall@10·MRR)
+- 스크린샷·데모 GIF를 README에 반영
+- Voyage 결제수단 등록 후 `AI_SYNC_ITEMS_PER_CALL` 변수를 기본값(20)으로 되돌린다

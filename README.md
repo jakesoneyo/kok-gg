@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/jakesoneyo/kok-gg/actions/workflows/ci.yml/badge.svg)](https://github.com/jakesoneyo/kok-gg/actions)
 
-**라이브**: `<Vercel URL>` ｜ **API 문서(Swagger)**: `<backend URL>/api/docs` ｜ 설계 문서: [SPEC](./SPEC.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [API](./API.md) · [DATA-MODEL](./DATA-MODEL.md) ｜ 배포: [docs/DEPLOY.md](./docs/DEPLOY.md)
+**라이브**: https://kok-gg.vercel.app ｜ **API 문서(Swagger)**: https://kok-gg-backend.onrender.com/api/docs ｜ 설계 문서: [SPEC](./SPEC.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [API](./API.md) · [DATA-MODEL](./DATA-MODEL.md) ｜ 배포: [docs/DEPLOY.md](./docs/DEPLOY.md)
 
 > 무료 티어라 첫 접속은 서버가 깨어나는 데 ~1분 걸릴 수 있습니다(Render 슬립).
 
@@ -199,6 +199,6 @@ kok-gg/
 - **보안 판정은 "탐지된 위험 신호 없음"이지 안전 보증이 아님** — 위 규칙 상한 참고.
 - **Phase 1은 무료 티어**: Render 슬립(첫 진입 ~1분)·월 750 인스턴스시간(소진 시 월말까지 정지), Neon 5분 무활동 정지. 공개 런칭은 AWS 이전(Phase 2) 이후를 권장합니다.
 - OSS Insight(외부 스타 이력)는 2026-12-04 API 종료 공지 → 기본 비활성(`EXTERNAL_STAR_SOURCE=none`).
-- 실서비스 GitHub·Claude·Voyage 응답은 키 확보 후 라이브 스모크로 확인 예정(`docs/DEPLOY.md`). 검색 평가(Recall@10·MRR)는 실데이터 색인 후 채웁니다.
+- 실서비스 GitHub·Claude·Voyage 응답은 라이브 스모크로 확인했습니다(2026-12-02, 캡처 픽스처 커밋). 검색 평가(Recall@10·MRR) 정답 라벨은 아직 채우지 않았습니다.
 - 레이트리밋은 인메모리(인스턴스 1대 전제). 수평 확장 시 저장소를 Postgres/Redis로 교체하는 지점입니다.
 - 비범위: MCP 서버 카탈로그, LLM 보안 판정, 동적 실행 샌드박스, 가짜 스타 탐지, 영어 UI 등([SPEC 4장](./SPEC.md)).
