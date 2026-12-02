@@ -10,6 +10,8 @@ export default async function globalSetup(): Promise<void> {
   const db = await startKokDb();
   globalThis.__KOK_DB__ = db;
   process.env.DATABASE_URL = db.url('kok_app');
+  // 배치 advisory lock은 DIRECT_URL을 쓴다 — 비워 두면 로컬 backend/.env 값(다른 DB)이 새어 들어온다
+  process.env.DIRECT_URL = db.url('kok_app');
   process.env.AI_DATABASE_URL = db.url('kok_ai');
   process.env.JWT_SECRET = 'test-jwt-secret';
   process.env.NODE_ENV = 'test';
