@@ -13,6 +13,8 @@ import {
 } from './dto/search.schema';
 
 const AI_TIMEOUT_MS = 8_000;
+// 답변은 검색 + LLM 생성이라 캐시 미스면 로컬에서도 ~7초 — 검색 타임아웃을 쓰면 첫 질문이 늘 WARMING으로 끝난다
+const AI_ANSWER_TIMEOUT_MS = 25_000;
 
 @Injectable()
 export class SearchService {
@@ -60,7 +62,12 @@ export class SearchService {
    * @throws DomainException 503 SEARCH_WARMING | SEARCH_UNAVAILABLE
    */
   answer(body: AnswerQuery) {
-    return this.callAi('/internal/search/answer', body, aiAnswerResponseSchema);
+    return this.callAi(
+      '/internal/search/answer',
+      body,
+      aiAnswerResponseSchema,
+      AI_ANSWER_TIMEOUT_MS,
+    );
   }
 
   /**
@@ -71,6 +78,7 @@ export class SearchService {
     path: string,
     body: object,
     schema: z.ZodType<T>,
+    timeoutMs = AI_TIMEOUT_MS,
   ): Promise<T> {
     let res: Response;
     try {
@@ -81,7 +89,7 @@ export class SearchService {
           'x-internal-token': process.env.INTERNAL_API_TOKEN ?? '',
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
       this.aiStatus.set('down');
