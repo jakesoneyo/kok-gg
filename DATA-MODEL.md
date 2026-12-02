@@ -593,7 +593,7 @@ GRANT SELECT ON ai.v_item_summary_public, ai.v_ai_usage_daily TO kok_app;
 | 스타 차트 `/api/items/:id/stars` | `repo_star_day WHERE repo_id = $1 AND day >= $from`                                                                                       | PK `(repo_id, day)`                                                                            | 1       |
 | 북마크 변경 탭                   | `bookmark JOIN item WHERE user_id = $1 AND item.current_level IS DISTINCT FROM bookmark.seen_level`                                       | PK `(user_id, item_id)`                                                                        | 1       |
 | 관리자 이슈 목록                 | `data_quality_issue WHERE status = $1 ORDER BY created_at DESC` 커서                                                                      | `(status, created_at)`                                                                         | 1       |
-| 배치 trending 단계               | 저장소 500개 묶음마다 `repo_star_day WHERE repo_id = ANY($ids) AND day >= as_of − 60`                                                     | PK                                                                                             | N/500   |
+| 배치 trending 단계               | `repo` TRACKED 전체 1회 + `repo_star_day WHERE day >= as_of − 60` 전체 1회(메모리에서 Map으로 조립). 쓰기는 한 트랜잭션에서 그날(`window`, `as_of`) 행 `deleteMany` 후 `createMany`(재실행해도 결과 동일 = 멱등)| PK                                                                                             | 2회 + 쓰기 |
 | 배치 비정규화                    | `UPDATE item i SET repo_stars = r.stars, repo_pushed_at = COALESCE(r.pushed_at, …) FROM repo r WHERE i.repo_id = r.id AND (…변경된 행만)` | — (집합 연산 1문)                                                                              | 1       |
 
 - **N+1 금지 규칙**: 루프 안 `findUnique` 금지(리뷰 체크리스트). 저장소 묶음 처리는 `ANY($ids)` 1회, 결과는 `Map`으로 조립. 상세 화면 쿼리 수는 통합 테스트에서 Prisma 쿼리 이벤트로 **개수를 단언**한다.
@@ -668,7 +668,7 @@ GRANT USAGE ON SCHEMA ai TO kok_app;               -- 뷰 접근용(테이블 SE
 
 | 항목        | `public` (Prisma)                                                                                                | `ai` (Alembic)                                                     |
 | ----------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 개발        | `prisma migrate dev --name …`                                                                                    | `alembic revision --autogenerate -m …` (`include_object`로 `ai`만) |
+| 개발        | `prisma migrate dev --name …`                                                                                    | `alembic revision -m …` 후 SQL 직접 작성(`target_metadata = None` — 뷰·HNSW·CHECK는 ORM 메타데이터로 표현 불가라 autogenerate 미사용) |
 | 버전 테이블 | `public._prisma_migrations`                                                                                      | `ai.alembic_version` (`version_table_schema="ai"`)                 |
 | 운영 적용   | backend 컨테이너 시작 `prisma migrate deploy` (DIRECT_URL)                                                       | ai 컨테이너 시작 `alembic upgrade head`                            |
 | 수작업 SQL  | `--create-only` 후 GRANT 추가(드리프트 없는 객체만)                                                              | 뷰·GRANT·HNSW 인덱스는 마이그레이션에 직접 `op.execute`            |

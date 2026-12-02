@@ -10,7 +10,7 @@ FastAPI는 내부 API(7장)만 가지며 전부 `X-Internal-Token` 필요. 용�
 - **검증**: 모든 params/query/body를 Zod로 파싱. 쿼리 스키마는 `.strict()` → **알 수 없는 파라미터는 400**(캐시 버스팅 차단). 실패 시 400 + `details`(필드별 메시지).
 - **페이지네이션**: keyset. `?cursor=<opaque>&limit=N` → `{ items, nextCursor: string | null }`. 커서는 정렬별 토큰(DATA-MODEL.md 6.3), 다른 정렬의 커서는 400 `INVALID_CURSOR`.
 - **시각**: ISO-8601 UTC. 날짜만은 `YYYY-MM-DD`(UTC).
-- **데모 관리자**: `DEMO_ADMIN_READONLY=true`이면 `admin` 계정의 `/api/admin/**` 비-GET 요청은 403 `DEMO_READ_ONLY`.
+- **데모 관리자**: `DEMO_ADMIN_READONLY`가 명시적 `false`가 아니면(fail-closed, 미설정 포함) `admin` 계정의 `/api/admin/**` 비-GET 요청은 403 `DEMO_READ_ONLY`.
 - **에러 포맷**(runboard와 동일)
 
 ```json
@@ -289,7 +289,7 @@ Zod: z.object({ sort, kind, level, limit, cursor }).strict()
 
 - 둘 다 GET — 엣지 캐시 가능하게(캐시 히트는 원본 레이트리밋·AI 예산을 소비하지 않음).
 - `degraded: true` = 예산 소진으로 BM25만 사용. `ranks.vector`는 `null`.
-- `snippetKo`: 매칭 근거로 보여줄 요약 문장 1개(LLM 생성 아님 — 저장된 요약에서 질의 토큰이 가장 많이 겹치는 문장).
+- `snippetKo`: 매칭 근거로 보여줄 미리보기(LLM 생성 아님 — 저장된 한국어 요약(없으면 description)의 앞 120자. 질의와의 겹침은 계산하지 않음).
 - NestJS → FastAPI 타임아웃 8초. 초과/연결 실패는 503 `SEARCH_WARMING`, FastAPI 4xx/5xx는 503 `SEARCH_UNAVAILABLE`.
 
 ---
@@ -359,8 +359,9 @@ Zod: z.object({ sort, kind, level, limit, cursor }).strict()
 
 ```
 node dist/cli.js ingest [--as-of YYYY-MM-DD] [--run-id N] [--stages discover,qualify,…]
-node dist/scripts/seed-admin.js          # idempotent
-node dist/scripts/seed-awesome.js        # 1회 시드
+npm run seed:admin                       # idempotent (ts-node; scripts/는 빌드 제외)
+npm run seed:demo-reset                  # 데모 북마크를 쇼케이스 상태로 복원
+npx ts-node scripts/seed-awesome.ts      # 1회 시드
 ```
 
 종료 코드: 0 = SUCCEEDED/PARTIAL 또는 다른 실행이 락 보유 중, 1 = FAILED(Actions가 실패로 표시). 단계별 결과는 `ingestion_stage`와 표준출력(Pino JSON).

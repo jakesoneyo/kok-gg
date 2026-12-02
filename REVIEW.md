@@ -102,7 +102,7 @@
 | Y9 | GitHub 클라이언트 | `backend/src/github/github.client.ts:439-464`(`getFile`), 호출부 `repo-inspector.service.ts:43-46`, `fetch-content.stage.ts:95-106` | 응답 본문 크기 상한 없음. scan 단계는 트리 `size`로 거르지만 증거 JSON 40개·README 후보는 크기 확인 없이 전부 메모리로 읽음(GitHub 파일 최대 100MB) | 트리 `entry.size`로 사전 차단(증거 JSON ≤256KB, 원문 ≤256KB), `content-length` 확인 |
 | Y10 | 판별(마켓플레이스) | `backend/src/ingestion/classify.ts:119-120,145-147`, `github.client.ts:375-378` | `owner/name` 정규식 `[\w.-]+`가 `.`·`..`를 허용 → `{source:'github', repo:'../..'}`가 `GET /repos/../..`(= API 루트 등 다른 경로)를 **수집용 PAT로** 호출. GET뿐이고 응답은 zod에서 걸러지지만 불필요한 신뢰 경계 구멍 | `.`/`..` 세그먼트 거부(GitHub 이름 규칙상 불가), `getRepo`에서 세그먼트별 `encodeURIComponent` |
 | Y11 | 배치 ↔ AI | `backend/src/ingestion/ai-sync.client.ts:23-38` | API.md 7장 "타임아웃 120초, 재시도 3회(무료 티어 기상 대기)"와 다름(300초·재시도 0) → 슬립 중 첫 호출 실패 시 AI_SYNC 단계 FAILED | 연결 실패/5xx에 지수 백오프 3회, 문서와 값 일치 |
-| Y12 | CI | `.github/workflows/ci.yml:46-60`, `backend/package.json:84-103` | 프론트 vitest(42개, 원문 렌더 금지 규칙 포함)가 **CI에서 안 돈다**(lint·build만). SPEC 6장 "순수 모듈 커버리지 95%+"도 임계값으로 강제되지 않음(현재 실측 99.5%) | frontend 잡에 `npm test` 추가, jest `coverageThreshold`를 `security/engine`·`trending/algo`에 95로 설정 |
+| Y12 | CI | `.github/workflows/ci.yml:46-60`, `backend/package.json:84-103` | 프론트 vitest(42개, 원문 렌더 금지 규칙 포함)가 **CI에서 안 돈다**(lint·build만). SPEC 6장 "순수 모듈 커버리지 95%+"도 임계값으로 강제되지 않음(현재 실측 99.5%) | frontend 잡에 `npm test` 추가, jest `coverageThreshold`를 `security/engine`·`trending/algo`에 95로 설정 (**실제 반영: 프론트 `npm test` CI 추가만. `coverageThreshold`는 설정하지 않음 — 커버리지는 실측 리포트로만 확인**) |
 | Y13 | SSOT | `backend/src/catalog/dto/catalog.schema.ts:5-6`, `catalog.service.ts:51-57,109-114`, `search/search.service.ts:24-29` | `ItemKind`/`RiskLevel`을 리터럴로 재정의(같은 파일군의 `admin.schema.ts`는 `z.enum(StageName)`으로 Prisma에서 파생 — 불일치). 서비스 인자 타입도 손으로 재작성(`kind?: string`) → CLAUDE.md SSOT 규칙 위반, 드리프트 위험 | `z.enum(ItemKind)`·`z.enum(RiskLevel)` 사용, 서비스 인자는 `z.infer<typeof itemsQuerySchema>` 등으로 |
 | Y14 | 주석 규칙 | 예: `auth/auth.service.ts:34,55,124,136`, `trending/algo/cross-validate.ts:47`, 컨트롤러 핸들러 전반 | 공개 메서드·핸들러 JSDoc(왜·파라미터·반환·예외) 누락. 핸들러는 `@ApiOperation` 요약뿐이라 예외(401/409 등)가 코드에서 안 보임 | 보안·알고리즘 경로(`login`·`register`·`crossValidateStars`·관리자 핸들러) 우선 보강. 자명한 getter는 제외 |
 | Y15 | 컨테이너 | `backend/Dockerfile:20-29`, `ai/Dockerfile:2-11` | 두 이미지 모두 root로 실행 | runner 단계 `USER node`, ai는 비root 사용자 생성 후 `USER` |
@@ -156,6 +156,6 @@
 | 🔴 B5 | ⏳ C6 | 루트 README + mermaid |
 | 🔴 B6 | ⏳ C6 | `seed-admin.ts` |
 | 🔴 B7 | ✅ 수정 | `DEMO_ADMIN_READONLY`는 명시적 `false`가 아니면 읽기 전용(fail-closed) |
-| 🟡 Y1–Y17 | ✅ 수정 | Y6는 데모 계정 ack·북마크 삭제를 서버 no-op 처리(추가는 누적 → C6 시드 재실행으로 정리) |
+| 🟡 Y1–Y17 | ✅ 수정(Y12는 프론트 CI 테스트만, 커버리지 임계값은 미설정) | Y6는 데모 계정 ack·북마크 삭제를 서버 no-op 처리(추가는 누적 → C6 시드 재실행으로 정리) |
 
 남은 한계: `.claude/settings.json` 훅이 `.claude` 밖 스크립트를 부르면 추적하지 않음(방법론 페이지에 명시). GitHub·Claude·Voyage 실응답 미검증(키 확보 후 live smoke).

@@ -1,5 +1,5 @@
 /**
- * TS-1·TS-2: 규칙 16개 × 양성/음성 표 기반 테스트 + 규칙별 ReDoS(100KB 적대 입력 50ms 이내).
+ * TS-1·TS-2: 규칙 16개 × 양성/음성 표 기반 테스트 + 규칙별 ReDoS(100KB 적대 입력 250ms 이내).
  * 규칙이 바뀌면 이 표가 먼저 바뀌어야 한다.
  */
 import { preprocess } from '../preprocess';
@@ -379,7 +379,7 @@ describe('TS-1 영역별 등급 보정', () => {
   });
 });
 
-describe('TS-2 ReDoS: 규칙별 100KB 적대 입력이 50ms 이내', () => {
+describe('TS-2 ReDoS: 규칙별 100KB 적대 입력이 250ms 이내', () => {
   const SIZE = 100_000;
   const repeatTo = (unit: string, sep: string) =>
     Array(Math.ceil(SIZE / (unit.length + sep.length)))

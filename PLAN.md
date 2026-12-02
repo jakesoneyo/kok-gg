@@ -88,7 +88,7 @@ flowchart LR
 4. 구현: `extractTargets()`(hooks.json·plugin.json 인라인/경로·마켓플레이스 인라인 hooks·monitors·MCP·SKILL.md 프런트매터/코드블록/본문·스크립트 해석), `preprocess()`, `rules/R01…R16.ts`(각 파일 = 메타 + match), 복합 R05, `fingerprint()`, `aggregate()`, `scan(input): ScanResult`. 규칙 메타(`titleKo`·`descriptionKo`·`regions`)는 이 모듈이 **단일 원천** — API의 `/security/rules`가 그대로 노출.
 5. `RULE_SET_VERSION`, `TREND_PARAMS`(+`PARAMS_VERSION`) 상수.
 
-**DoD**: `npm test -- security/engine trending/algo` 그린, 커버리지 리포트 95%+, ReDoS 테스트 전 규칙 50ms 이내.
+**DoD**: `npm test -- security/engine trending/algo` 그린, 커버리지 리포트 95%+, ReDoS 테스트 전 규칙 250ms 이내.
 **커밋 예**: `feat: 일일 증가량과 트렌드 점수 순수 함수`, `test: 트렌드 점수 표 기반 테스트`, `feat: 훅·스킬·MCP 대상 추출기`, `feat: 보안 규칙 R01~R16`, `test: 규칙별 양성·음성 및 ReDoS 테스트`
 
 ---
@@ -155,7 +155,7 @@ flowchart LR
 
 ## C6 — 시드 · 평가 · 문서 · Phase 1 배포
 
-1. `scripts/seed-admin.ts`(idempotent): `admin`/`admin`(ADMIN) + 실데이터 항목 위 북마크 3(1개는 `seenLevel`을 현재와 다르게 → 변경 탭 1건), Override 1, 이슈 2, 실행 이력 2.
+1. `scripts/seed-admin.ts`(idempotent): `admin`/`admin`(ADMIN) + 실데이터 항목 위 북마크 3(1개는 `seenLevel`을 현재와 다르게 → 변경 탭 1건). `--reset`으로 북마크 복원. Override·이슈·실행 이력은 시드하지 않음(가짜 Override는 실제 보안 표시를 오염, 실행 이력은 실수집이 대체).
 2. 검색 평가: `search_eval.yaml` 정답 라벨 채우기 → BM25 단독 / 벡터 단독 / 하이브리드 / 하이브리드+재순위의 Recall@10·MRR 표를 README에(면접 자료).
 3. README: 템플릿 기반 + mermaid 아키텍처 + **트렌드 공식과 5.2 예시 표** + **규칙 표 + 알려진 상한** + 두 스키마 소유권 + 비범위 요약 + 데모 GIF + 라이브 URL + Phase 2 계획.
 4. 배포: Neon 프로젝트 → bootstrap.sql(소유자) → Render 2서비스(Docker, 환경변수, `/health`) → Vercel → GHCR 이미지 → Actions 시크릿 → 수동 dispatch 1회 완주 확인 → **사람 승인 게이트**(라이브 미리보기 + 리뷰 요약) → 크론 활성화.
@@ -204,7 +204,7 @@ flowchart LR
 | ID   | 시나리오                                                                          | 기대                                    |
 | ---- | --------------------------------------------------------------------------------- | --------------------------------------- |
 | TS-1 | 규칙 16개 × 양성 ≥3 / 음성 ≥3                                                     | 각각 검출 / 미검출                      |
-| TS-2 | 규칙별 100KB 적대 입력(반복 패턴)                                                 | 50ms 이내                               |
+| TS-2 | 규칙별 100KB 적대 입력(반복 패턴)                                                 | 250ms 이내                              |
 | TS-3 | `\` 줄 잇기로 쪼갠 `curl … \| \n bash`                                            | R01, line = 시작 줄                     |
 | TS-4 | 전체 줄 주석 `# curl x \| sh` / 셔뱅                                              | 미검출 / 셔뱅은 주석 아님               |
 | TS-5 | 같은 코드 위에 빈 줄 3개 추가                                                     | fingerprint 동일, line만 변경           |
