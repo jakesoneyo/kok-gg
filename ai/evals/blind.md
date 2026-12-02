@@ -14,7 +14,7 @@ Claude HUD는 Claude Code 입력창 아래에 컨텍스트 사용량, 사용량 
 - 요구사항: Claude Code v2.1.260 이상
 - 요구사항: Node.js 22.18 이상 (Bun으로 HUD를 시작할 수 있으나 실제로는 Node에서 실행됨)
 
-점수(1~5): 
+점수(1~5): 3
 
 ### 요약 B
 
@@ -26,7 +26,7 @@ claude-hud는 Claude Code 세션 하단에 컨텍스트 사용량, 속도 제한
 - 요구사항: Claude Code v2.1.260 이상
 - 요구사항: Node.js 22.18 이상 (Bun으로 HUD를 시작할 수 있으나 실행은 Node에서 수행)
 
-점수(1~5): 
+점수(1~5): 4
 
 ## tamaratran/fast-jev-compaction
 
@@ -45,7 +45,7 @@ fast-jev-compaction은 Claude Code의 기본 컴팩션 요약을 대체하는 �
 - 요구사항: 체크아웃에서 직접 실행 시 CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1 설정
 - 요구사항: 애니메이션 데모는 macOS 필요 (SwiftUI 앱)
 
-점수(1~5): 
+점수(1~5): 3
 
 ### 요약 B
 
@@ -59,7 +59,7 @@ fast-jev-compaction은 Claude Code의 내장 컴팩션 요약을 Jev 판단 기�
 - 요구사항: Claude Code 플러그인 사용 시 Claude Code 재시작 또는 /reload-plugins 실행
 - 요구사항: 데모 실행 시 TypeSafe 네트워크 접근 필요, 애니메이션 데모는 macOS 전용
 
-점수(1~5): 
+점수(1~5): 4
 
 ## agenticnotetaking/arscontexta
 
@@ -77,7 +77,7 @@ Ars Contexta는 대화를 통해 사용자의 도메인과 작업 방식을 파�
 - 요구사항: ripgrep (rg) (YAML 쿼리 및 스키마 검증에 필요)
 - 요구사항: qmd (선택 사항, 시맨틱 검색용; npm 또는 bun으로 설치)
 
-점수(1~5): 
+점수(1~5): 4
 
 ### 요약 B
 
@@ -92,7 +92,7 @@ Ars Contexta는 사용자와의 대화를 통해 폴더 구조, 컨텍스트 파
 - 요구사항: qmd (선택, 시맨틱 검색용이며 npm 또는 bun으로 설치)
 - 요구사항: 설치 및 setup 후 Claude Code 재시작 필요, 설정 과정은 약 20분이 걸리며 토큰 소모가 큼
 
-점수(1~5): 
+점수(1~5): 3
 
 ## EpicGames/unreal-engine-skills-for-claude-code-plugin
 
@@ -111,7 +111,7 @@ Claude Code에서 MCP를 통해 Unreal Editor를 직접 제어하게 해주는 �
 - 요구사항: 기본 포트 8000, URL 경로 /mcp 사용 (포트 사용 중이면 다른 포트로 서버 시작)
 - 요구사항: 정적 .mcp.json이 포함되어 있지 않으므로 에디터 콘솔에서 클라이언트 설정을 생성해야 함
 
-점수(1~5): 
+점수(1~5): 4
 
 ### 요약 B
 
@@ -125,7 +125,7 @@ Claude Code에서 MCP를 통해 Unreal Editor를 직접 제어하게 해주는 �
 - 요구사항: SessionStart 훅 실행을 위해 macOS/Linux 또는 Windows의 Git Bash/WSL 등 PATH 상의 bash 필요
 - 요구사항: 선택 사항: 엔진 빌드에 포함된 unreal_mcp_proxy 실행 파일 (Engine/Plugins/Experimental/ModelContextProtocol/Extras/Proxy)
 
-점수(1~5): 
+점수(1~5): 3
 
 ## roboco-io/plugins
 
@@ -139,7 +139,7 @@ Claude Code에서 /plugin 명령으로 설치할 수 있는 플러그인 모음�
 - 쓰임새: AWS Well-Architected Framework 기준의 인프라 아키텍처 리뷰
 - 쓰임새: 프로젝트 문서를 컴파일 위키로 유지하고 Ralph Loop 기반 세션 간 컨텍스트를 관리
 
-점수(1~5): 
+점수(1~5): 3
 
 ### 요약 B
 
@@ -151,7 +151,7 @@ roboco-io/plugins는 Claude Code에서 /plugin 명령으로 설치해 사용하�
 - 요구사항: Claude Code 필요 (/plugin 명령 사용)
 - 요구사항: 로컬 설치 시 git 필요
 
-점수(1~5): 
+점수(1~5): 5
 
 ## SimoneAvogadro/android-reverse-engineering-skill
 
@@ -169,7 +169,7 @@ APK, XAPK, JAR, AAR 파일을 디컴파일하고 Retrofit, OkHttp, Ktor, Apollo(
 - 요구사항: Vineflower 또는 Fernflower (선택, 복잡한 Java 코드에 대해 더 나은 출력)
 - 요구사항: dex2jar (선택, APK/DEX 파일에 Fernflower를 사용할 때 필요)
 
-점수(1~5): 
+점수(1~5): 4
 
 ### 요약 B
 
@@ -183,7 +183,7 @@ APK/XAPK/JAR/AAR 파일을 디컴파일하고 앱이 사용하는 HTTP API(Retro
 - 요구사항: Vineflower 또는 Fernflower (선택, 복잡한 Java 코드에서 더 나은 결과)
 - 요구사항: dex2jar (선택, APK/DEX 파일에서 Fernflower를 사용할 때 필요)
 
-점수(1~5): 
+점수(1~5): 4
 
 ## danyuchn/asd-ste100-skill
 
@@ -202,7 +202,7 @@ asd-ste100-skill은 모호하고 복잡한 영어 문장을 항공·방위 산�
 - 요구사항: 린터 실행 시 Python 필요
 - 요구사항: skills CLI는 익명 설치 텔레메트리를 전송하며 DISABLE_TELEMETRY=1로 비활성화 가능
 
-점수(1~5): 
+점수(1~5): 5
 
 ### 요약 B
 
@@ -212,7 +212,7 @@ asd-ste100-skill은 모호하고 복잡한 영어 문장을 항공·방위 산�
 - 쓰임새: 에이전트가 오해하기 쉬운 오류 메시지를 명확하게 고치기
 - 쓰임새: 절차나 시스템 프롬프트의 영어 문장을 한 문장에 한 지시로 단순화하기
 
-점수(1~5): 
+점수(1~5): 3
 
 ## zarazhangrui/codebase-to-course
 
@@ -261,7 +261,7 @@ claudex-loop는 Claude Code와 Codex를 함께 사용해, 한쪽 모델이 작�
 - 요구사항: 위임된 빌드는 깨끗한 체크아웃이 필요함
 - 요구사항: 호환 명령(codex-review, codex-build)은 claudex-loop 스킬의 공유 런타임이 필요하므로 모든 스킬 디렉터리를 함께 복사해야 함
 
-점수(1~5): 
+점수(1~5): 4
 
 ### 요약 B
 
@@ -274,7 +274,7 @@ Claudex Loop은 구현 전에 다른 제공자(Claude 또는 Codex)가 계획을
 - 요구사항: Python 3.10 이상
 - 요구사항: 런타임 pip 패키지 및 별도 API 키는 필요 없음
 
-점수(1~5): 
+점수(1~5): 3
 
 ## tradermonty/claude-trading-skills
 
@@ -295,7 +295,7 @@ Claude Trading Skills는 시간이 부족한 개인 투자자를 위해 Claude S
 - 요구사항: Alpaca API 키 및 Alpaca MCP Server 설정 (선택; 포트폴리오 매니저 등에 필요)
 - 요구사항: 유료 시장 데이터 API 없이 사용하는 경로에서는 공개 CSV, 차트 스크린샷, 로컬 파일 필요
 
-점수(1~5): 
+점수(1~5): 5
 
 ### 요약 B
 
@@ -310,7 +310,7 @@ Claude Trading Skills는 시간이 부족한 개인 투자자를 위한 Claude S
 - 요구사항: FMP, FINVIZ Elite, Alpaca API는 일부 스킬·워크플로에서만 필요하며 선택 사항 (FMP 무료 티어 하루 250회, 일부 엔드포인트는 유료 플랜 필요; FINVIZ Elite 유료 구독; Alpaca는 MCP Server 설정 필요)
 - 요구사항: API 키 없는 기본 경로는 공개 CSV, 차트 스크린샷, 로컬 파일 사용
 
-점수(1~5): 
+점수(1~5): 3
 
 ## karanb192/claude-code-hooks
 
@@ -330,7 +330,7 @@ Claude Code와 Codex CLI에서 셸 명령과 파일 편집을 실행 전에 규�
 - 요구사항: notify-permission 사용 시 CCH_SLA_WEBHOOK(Slack 웹훅 URL) 필요
 - 요구사항: Codex 사용 시 guard-pack 및 가드 동작 확인을 위해 /hooks에서 훅 승인 필요
 
-점수(1~5): 
+점수(1~5): 4
 
 ### 요약 B
 
@@ -345,7 +345,7 @@ claude-code-hooks는 Claude Code와 Codex CLI용 22개 플러그인 마켓플레
 - 요구사항: format-code 플러그인은 PATH에 uv와 npx 필요 (테스트에는 Prettier 3, ruff, uv 필요)
 - 요구사항: notify-permission 플러그인은 CCH_SLA_WEBHOOK(Slack 웹훅 URL) 필요
 
-점수(1~5): 
+점수(1~5): 3
 
 ## shanraisshan/claude-code-hooks
 
@@ -360,7 +360,7 @@ https://github.com/shanraisshan/claude-code-hooks
 - 쓰임새: 훅 관련 시작 오류(SessionStart:startup hook error) 원인 파악하기
 - 요구사항: 문서에 명시된 전제 조건(prerequisites)을 충족해야 함, 구체적 항목은 문서에 명시되지 않음
 
-점수(1~5): 
+점수(1~5): 5
 
 ### 요약 B
 
@@ -372,7 +372,7 @@ Claude Code의 훅(hooks) 기능을 소개하는 저장소 문서로, 세션 시
 - 요구사항: 문서에 구체적인 사전 요건(prerequisites)은 명시되어 있지 않으나, 따르지 않으면 'SessionStart:startup hook error' 오류가 발생한다고 안내함
 - 요구사항: Claude Code 실행 환경 필요
 
-점수(1~5): 
+점수(1~5): 4
 
 ## win4r/claude-code-hooks
 
@@ -390,7 +390,7 @@ https://github.com/win4r/claude-code-hooks
 - 요구사항: 채팅 그룹 ID(-g 옵션)
 - 요구사항: ~/.claude/hooks/notify-agi.sh 및 ~/.claude/settings.json에 훅 등록
 
-점수(1~5): 
+점수(1~5): 1 (중간에 한자가 껴잇음.)
 
 ### 요약 B
 
@@ -405,7 +405,7 @@ Claude Code(Agent Teams 포함)가 작업을 마치면 Stop Hook이 자동으로
 - 요구사항: 채팅 알림 전송을 위한 openclaw message send 명령 사용 가능해야 함
 - 요구사항: Agent Teams의 tmux 모드를 쓰려면 tmux 필요(문서에 teammate-mode 옵션으로만 언급)
 
-점수(1~5): 
+점수(1~5): 3
 
 ## BotchetDig/workout-gate
 

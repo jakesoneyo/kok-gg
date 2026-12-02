@@ -43,5 +43,5 @@ services:
       - { key: ANTHROPIC_API_KEY, sync: false }
       - { key: VOYAGE_API_KEY, sync: false }
       - { key: DAILY_AI_BUDGET_USD, value: "1.0" }
-      - { key: SUMMARY_MODEL, value: claude-haiku-5-5 } # PLAN C7 평가 결과로 확정 전 잠정값
+      - { key: SUMMARY_MODEL, value: claude-haiku-5-5 } # PLAN C7 평가로 확정(ai/evals/RESULT.md)
       - { key: ANSWER_MODEL, value: claude-haiku-5-5 }
