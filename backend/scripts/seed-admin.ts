@@ -7,8 +7,8 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type RiskLevel } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { DEMO_EMAIL } from '../src/common/demo-account';
 
-export const DEMO_EMAIL = 'admin';
 const SHOWCASE_BOOKMARKS = 3;
 
 /** @returns 새로 만들었으면 true, 이미 있어 건너뛰었으면 false. 기존 계정의 비밀번호·권한은 바꾸지 않는다. */
