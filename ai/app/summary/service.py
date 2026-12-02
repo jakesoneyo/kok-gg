@@ -1,5 +1,6 @@
 """한국어 요약 한 건 — 전처리 → 정보 부족 판정 → 예산 예약 → 구조화 출력 → 인용 검증."""
 
+import re
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel
@@ -13,6 +14,7 @@ from app.summary.quote_verify import verify_quote
 
 # 1024에선 긴 README에서 Haiku의 JSON이 중간에 잘려 검증 실패(C7 평가 20건 중 2건) → 2048
 MAX_OUTPUT_TOKENS = 2048
+_CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿]")  # 가나·한자(한글 제외)
 
 
 class SummaryOut(BaseModel):
@@ -69,6 +71,10 @@ def summarize(
     out = res.parsed
     # 원문 대조는 전처리 전 원본 기준 — 걷어낸 부분에 있던 명령도 원문에 있으면 정당하다.
     kept = [c.strip() for c in out.install_commands if verify_quote(c, doc)]
+    # 프롬프트 점검을 뚫고 한자가 섞이면 화면에 내보내지 않고 FAILED(다음 실행 재시도)
+    if _CJK.search(" ".join([out.summary_ko, *out.use_cases_ko, *out.requirements_ko])):
+        return SummaryResult("FAILED", model, error="한국어 필드에 한자·가나 혼입",
+                             input_tokens=res.input_tokens, output_tokens=res.output_tokens)  # fmt: skip
     return SummaryResult(
         "OK" if out.summary_ko.strip() else "FAILED",
         model,
