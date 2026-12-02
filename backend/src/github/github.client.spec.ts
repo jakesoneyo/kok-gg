@@ -186,6 +186,13 @@ describe('HttpGithubClient', () => {
     expect(await api.client.getFile('o', 'r', 'sha', 'a.md')).toBe('cd');
   });
 
+  it('snapshots: 60개를 넘기면 25개씩 3번 나눠 묻는다(100개 한 번은 GitHub 502)', async () => {
+    const { client, urls } = setup(() => json({ data: { nodes: [null] } }));
+    const ids = Array.from({ length: 60 }, (_, i) => `N${i}`);
+    expect(await client.snapshots(ids)).toEqual([null, null, null]);
+    expect(urls).toHaveLength(3);
+  });
+
   it('snapshots: null 노드를 순서 그대로 보존', async () => {
     const node = {
       id: 'N1',

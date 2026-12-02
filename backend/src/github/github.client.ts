@@ -106,6 +106,11 @@ class Semaphore {
   }
 }
 
+/**
+ * 100개씩 묻던 시절 GitHub가 10초 처리 한도에서 매번 502를 돌려줬다(2026-12-02 첫 실수집, 코드 검색 후보 실측:
+ * 100개 502 · 50개 6.1초 · 25개 4.1초). 한도에 여유 있는 25개로 고정.
+ */
+const SNAPSHOT_CHUNK = 25;
 const GRAPHQL = `query($ids:[ID!]!){nodes(ids:$ids){... on Repository{
   id databaseId name owner{login} description stargazerCount pushedAt createdAt
   isArchived isFork defaultBranchRef{name target{oid}} repositoryTopics(first:20){nodes{topic{name}}}}}}`;
@@ -334,7 +339,11 @@ export class HttpGithubClient extends GithubClient {
 
         const wait = this.backoffMs(res, attempt);
         if (wait > MAX_INLINE_WAIT_MS) throw new RateLimitPausedError();
-        lastErr = new GithubError(res.status, `GH_${res.status}`, url);
+        lastErr = new GithubError(
+          res.status,
+          `GH_${res.status}`,
+          `${res.status} ${url}`,
+        );
         if (attempt < MAX_ATTEMPTS) await this.sleep(wait);
         else if (limited)
           throw new RateLimitPausedError(`GitHub ${res.status} 재시도 소진`);
@@ -369,7 +378,12 @@ export class HttpGithubClient extends GithubClient {
       retryOn422,
     );
     if (res.status === 404) return null;
-    if (!res.ok) throw new GithubError(res.status, `GH_${res.status}`, path);
+    if (!res.ok)
+      throw new GithubError(
+        res.status,
+        `GH_${res.status}`,
+        `${res.status} ${path}`,
+      );
     return (await res.json()) as unknown;
   }
 
@@ -418,7 +432,22 @@ export class HttpGithubClient extends GithubClient {
     return body ? mapRepo(body) : null;
   }
 
+  /**
+   * GraphQL `nodes`로 저장소 스냅샷 조회. 입력 순서를 보존하고, 없는 저장소는 null.
+   * 호출부는 몇 개를 넘겨도 되고 여기서 SNAPSHOT_CHUNK개씩 나눠 보낸다.
+   */
   async snapshots(nodeIds: string[]): Promise<(GhSnapshot | null)[]> {
+    const out: (GhSnapshot | null)[] = [];
+    for (let i = 0; i < nodeIds.length; i += SNAPSHOT_CHUNK)
+      out.push(
+        ...(await this.snapshotChunk(nodeIds.slice(i, i + SNAPSHOT_CHUNK))),
+      );
+    return out;
+  }
+
+  private async snapshotChunk(
+    nodeIds: string[],
+  ): Promise<(GhSnapshot | null)[]> {
     const body = await this.json('graphql', '/graphql', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -500,7 +529,12 @@ export class HttpGithubClient extends GithubClient {
       { headers: { accept: 'application/vnd.github.raw+json' } },
     );
     if (res.status === 404) return null;
-    if (!res.ok) throw new GithubError(res.status, `GH_${res.status}`, path);
+    if (!res.ok)
+      throw new GithubError(
+        res.status,
+        `GH_${res.status}`,
+        `${res.status} ${path}`,
+      );
     return readCapped(res);
   }
 
