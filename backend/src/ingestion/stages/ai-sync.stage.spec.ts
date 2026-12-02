@@ -14,9 +14,10 @@ const res = (over: Partial<SyncResult>): SyncResult => ({
 
 function run(results: SyncResult[]) {
   let calls = 0;
-  const stage = new AiSyncStage({
-    sync: () => Promise.resolve(results[calls++]),
-  } as never);
+  const stage = new AiSyncStage(
+    { sync: () => Promise.resolve(results[calls++]) } as never,
+    { aiSyncItemsPerCall: 20 } as never,
+  );
   const ctx = {
     stats: {},
     add: (k: string, n = 1) => (ctx.stats[k] = (ctx.stats[k] ?? 0) + n),

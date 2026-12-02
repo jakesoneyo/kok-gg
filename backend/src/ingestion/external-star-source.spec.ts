@@ -7,6 +7,7 @@ const cfg = (over: Partial<IngestConfig>): IngestConfig => ({
   topics: [],
   externalSource: 'ossinsight',
   externalUntil: '2026-12-03',
+  aiSyncItemsPerCall: 20,
   ...over,
 });
 

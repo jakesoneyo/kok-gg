@@ -95,6 +95,29 @@ def test_voyage_client_parses_rest_responses():
     assert v.rerank("q", ["a", "b", "c"], 1, "rerank-3-lite") == ([(2, 0.9)], 3)
 
 
+def test_voyage_429_retries_only_for_document_embeddings(monkeypatch):
+    import app.providers.voyage as voyage
+
+    waits, calls = [], []
+    monkeypatch.setattr(voyage.time, "sleep", waits.append)
+
+    def handler(req):
+        calls.append(1)
+        if len(calls) <= 2:
+            return httpx.Response(429, headers={"retry-after": "1"})
+        return httpx.Response(200, json={
+            "data": [{"index": 0, "embedding": [1.0]}], "usage": {"total_tokens": 1}})  # fmt: skip
+
+    v = VoyageClient("k", transport=httpx.MockTransport(handler))
+    assert v.embed(["a"], "document", "voyage-4") == ([[1.0]], 1)
+    assert waits == [1.0, 1.0]
+
+    calls.clear()  # 검색 경로(query)는 기다리지 않고 바로 실패
+    with pytest.raises(httpx.HTTPStatusError):
+        v.embed(["a"], "query", "voyage-4")
+    assert len(calls) == 1 and waits == [1.0, 1.0]
+
+
 def test_docs_disabled_in_production(monkeypatch):
     import importlib
 

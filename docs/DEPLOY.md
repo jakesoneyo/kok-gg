@@ -71,7 +71,7 @@ cd ../backend && DATABASE_URL="$DIRECT_URL" npm run seed:admin
 2. 첫 게시 후 패키지가 저장소(`kok-gg`)와 연결됐는지 확인(워크플로가 `org.opencontainers.image.source` 라벨을 달아 자동 연결). `ingest.yml`의 `GITHUB_TOKEN`(packages: read)이 pull 한다.
 3. Settings → Secrets and variables → Actions:
    - **Secrets**: `INGEST_GH_TOKEN` · `DATABASE_URL` · `DIRECT_URL` · `AI_BASE_URL` · `INTERNAL_API_TOKEN`
-   - **Variables**(선택): `MAX_TRACKED_REPOS`(첫 실행은 `50`으로 작게) · `MAX_ITEMS_PER_REPO` · `INGEST_CORE_RESERVE` · `EXTERNAL_STAR_SOURCE`(기본 `none`) · `EXTERNAL_STAR_SOURCE_UNTIL`
+   - **Variables**(선택): `MAX_TRACKED_REPOS`(첫 실행은 `50`으로 작게) · `MAX_ITEMS_PER_REPO` · `INGEST_CORE_RESERVE` · `EXTERNAL_STAR_SOURCE`(기본 `none`) · `EXTERNAL_STAR_SOURCE_UNTIL` · `AI_SYNC_ITEMS_PER_CALL`(Voyage 결제수단 미등록이면 `5`)
    - 시크릿 이름이 `INGEST_GH_TOKEN`인 이유: Actions는 `GITHUB_` 접두어 시크릿을 허용하지 않는다(워크플로가 컨테이너 안에서 `GITHUB_TOKEN_INGEST`로 변환).
 
 ## 6. 라이브 스모크 → 첫 수집 → 승인 → 크론

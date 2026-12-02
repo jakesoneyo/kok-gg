@@ -7,6 +7,8 @@ export interface IngestConfig {
   externalSource: 'none' | 'ossinsight';
   /** 이 날짜(포함) 이후 외부 출처 어댑터는 자동 비활성. */
   externalUntil: string;
+  /** AI 동기화 1회 호출당 항목 수. Voyage 무료 한도(3 RPM)에선 1건≈25초라 300초 타임아웃 안에 들게 줄인다. */
+  aiSyncItemsPerCall: number;
 }
 
 export const INGEST_CONFIG = Symbol('INGEST_CONFIG');
@@ -38,5 +40,6 @@ export function loadIngestConfig(
     externalSource:
       env.EXTERNAL_STAR_SOURCE === 'ossinsight' ? 'ossinsight' : 'none',
     externalUntil: env.EXTERNAL_STAR_SOURCE_UNTIL || '2026-12-03',
+    aiSyncItemsPerCall: num(env.AI_SYNC_ITEMS_PER_CALL, 20),
   };
 }
