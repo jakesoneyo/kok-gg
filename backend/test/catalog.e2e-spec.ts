@@ -459,6 +459,8 @@ describe('catalog', () => {
         new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
       await t.prisma.repoStarDay.createMany({
         data: [
+          { repoId: repo.id, day: new Date(d(5)), officialAdded: 3 },
+          { repoId: repo.id, day: new Date(d(4)), officialAdded: 2 },
           { repoId: repo.id, day: new Date(d(3)), snapshotTotal: 100 },
           { repoId: repo.id, day: new Date(d(2)), snapshotTotal: 107 },
           { repoId: repo.id, day: new Date(d(1)), officialAdded: 4 }, // 스냅샷 없는 날 → 공식 값
@@ -469,6 +471,7 @@ describe('catalog', () => {
         series: {
           day: string;
           gain: number | null;
+          total: number | null;
           source: string | null;
         }[];
       };
@@ -479,6 +482,9 @@ describe('catalog', () => {
       expect(at(2)).toMatchObject({ gain: 7, source: 'SNAPSHOT' });
       expect(at(1)).toMatchObject({ gain: 4, source: 'OFFICIAL' });
       expect(at(0)).toMatchObject({ gain: null });
+      // 공식 증가만 있는 과거 날은 스냅샷 누적에서 거꾸로 복원(스냅샷 당일 증가는 몰라 0으로 근사)
+      expect(at(4)).toMatchObject({ gain: 2, total: 100 });
+      expect(at(5)).toMatchObject({ gain: 3, total: 98 });
       await get(`/api/items/${item.id}/stars?days=45`).expect(400);
     });
 

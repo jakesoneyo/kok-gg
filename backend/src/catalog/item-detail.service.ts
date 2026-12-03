@@ -186,7 +186,12 @@ export class ItemDetailService {
       officialAdded: r.officialAdded,
     }));
     const byDay = new Map(rows.map((r) => [r.day, r]));
-    const series = dailyGains(rows, from, to).map((gain, i) => {
+    const series: {
+      day: string;
+      gain: number | null;
+      total: number | null;
+      source: 'SNAPSHOT' | 'OFFICIAL' | null;
+    }[] = dailyGains(rows, from, to).map((gain, i) => {
       const day = addDays(from, i);
       const cur = byDay.get(day);
       const bothSnapshots =
@@ -204,6 +209,16 @@ export class ItemDetailService {
               : ('OFFICIAL' as const),
       };
     });
+    // 공식 이력은 일별 증가만 주고 누적은 스냅샷이 있는 날뿐이라, 수집 초기엔 차트에 그릴 누적이 없다.
+    // 다음 날 누적에서 다음 날 증가를 빼 거꾸로 복원한다(전날 마감 = 다음 날 마감 − 다음 날 증가).
+    // ponytail: 실제 스냅샷 날의 증가를 모르면 0으로 보고 건넌다 — 그 전날 값이 스냅샷 시각까지의 당일 증가만큼 높을 수 있는 근사.
+    for (let i = series.length - 2; i >= 0; i--) {
+      const next = series[i + 1];
+      if (series[i].total !== null || next.total === null) continue;
+      const nextIsSnapshot = byDay.get(next.day)?.snapshotTotal != null;
+      if (next.gain === null && !nextIsSnapshot) continue;
+      series[i].total = next.total - (next.gain ?? 0);
+    }
     return { repoId: item.repoId, series };
   }
 }
