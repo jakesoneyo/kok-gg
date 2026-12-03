@@ -156,3 +156,10 @@ def test_answer_with_no_indexed_items_is_no_results(world):
     world.service.llm = _answer_llm([1])
     assert world.service.answer("lint hook")["reason"] == "NO_RESULTS"
     assert world.service.llm.calls == 0
+
+
+def test_answer_text_drops_internal_id_refs():
+    from app.search.service import _three_sentences
+
+    out = _three_sentences("build-check(id=75)는 테스트를 돌립니다. green [id=183]도 있습니다.")
+    assert out == "build-check는 테스트를 돌립니다. green도 있습니다."

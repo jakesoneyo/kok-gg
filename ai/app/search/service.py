@@ -226,7 +226,12 @@ def _answer(text_, cited, degraded, reason) -> dict:
     return {"answerKo": text_, "citedItemIds": cited, "degraded": degraded, "reason": reason}
 
 
+_ID_REF = re.compile(r"\s*[(\[]id=\d+[)\]]")
+
+
 def _three_sentences(s: str) -> str:
+    # 컨텍스트의 [id=N] 표기를 모델이 본문에 옮겨 오는 일이 있다 — 인용은 citedItemIds로만 보여 준다
+    s = _ID_REF.sub("", s)
     return " ".join(re.split(r"(?<=[.!?。])\s+", s.strip())[:3])
 
 
