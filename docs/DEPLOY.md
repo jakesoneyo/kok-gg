@@ -116,5 +116,4 @@ cd ai && KOK_LIVE_SMOKE=1 ANTHROPIC_API_KEY=… VOYAGE_API_KEY=… pytest tests/
 Phase 1 배포는 2026-12-02에 끝났다(Neon·Render 2개·Vercel·GHCR·Actions 시크릿·Ingest 크론, 배포 후 점검 통과).
 
 - 검색 평가 정답 라벨(`ai/evals/search_eval.yaml`)과 지표 표(BM25 / 벡터 / 하이브리드 / +재순위 Recall@10·MRR)
-- 스크린샷·데모 GIF를 README에 반영
 - Voyage 결제수단 등록 후 `AI_SYNC_ITEMS_PER_CALL` 변수를 기본값(20)으로 되돌린다

@@ -15,22 +15,22 @@
 
 ## 스크린샷 / 데모
 
-<!-- TODO: 라이브 배포 후 캡처 -->
+![데모: 회원가입 없이 둘러보기 → 트렌딩 → 항목 상세 → 자연어 검색과 인용 답변](docs/img/demo.gif)
 
-| 트렌딩 | 항목 상세 · 위험 신호 | 자연어 검색 |
-| :----: | :-------------------: | :---------: |
-| `docs/img/trending.png` | `docs/img/detail.png` | `docs/img/search.png` |
+|                               트렌딩                               |                       항목 상세 · 위험 신호                        |                       자연어 검색 · 인용 답변                        |
+| :----------------------------------------------------------------: | :----------------------------------------------------------------: | :------------------------------------------------------------------: |
+| ![7일 트렌딩: 스타 증가량 순위와 보안 등급](docs/img/trending.png) | ![항목 상세: 30일 스타 추이와 위험 신호 탐지](docs/img/detail.png) | ![자연어 검색 결과와 근거를 인용한 한국어 답변](docs/img/search.png) |
 
-데모 GIF: `docs/img/demo.gif` _(자리표시자)_
+_2026-12-03 라이브 화면 캡처._
 
 ## 무엇이 다른가 — 4가지 차별점
 
-| # | 차별점 | 핵심 구현 |
-| - | ------ | --------- |
-| 1 | **진짜 트렌딩** — 총 스타가 아니라 일일 증가량 | 규모 보정·가속도·급등 보정 점수, 순수 함수 + 표 기반 단위 테스트 |
-| 2 | **위험 신호 배지** — 훅이 내 셸에서 뭘 하는지 설치 전에 | LLM 없는 결정적 규칙 엔진 16개, 모든 근거에 `file:line` + GitHub 퍼머링크 |
-| 3 | **한국어 사용 요약** | 설치 명령은 원문의 한 줄 전체(또는 코드 스팬 전체)와 일치하는 것만 서버가 노출, 빈약한 원문은 "정보 부족" |
-| 4 | **"이런 거 있어?" 자연어 검색** | Kiwi 형태소 BM25 + Voyage 임베딩(pgvector) → RRF → 재순위 → 근거 인용 답변 |
+| #   | 차별점                                                  | 핵심 구현                                                                                                 |
+| --- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1   | **진짜 트렌딩** — 총 스타가 아니라 일일 증가량          | 규모 보정·가속도·급등 보정 점수, 순수 함수 + 표 기반 단위 테스트                                          |
+| 2   | **위험 신호 배지** — 훅이 내 셸에서 뭘 하는지 설치 전에 | LLM 없는 결정적 규칙 엔진 16개, 모든 근거에 `file:line` + GitHub 퍼머링크                                 |
+| 3   | **한국어 사용 요약**                                    | 설치 명령은 원문의 한 줄 전체(또는 코드 스팬 전체)와 일치하는 것만 서버가 노출, 빈약한 원문은 "정보 부족" |
+| 4   | **"이런 거 있어?" 자연어 검색**                         | Kiwi 형태소 BM25 + Voyage 임베딩(pgvector) → RRF → 재순위 → 근거 인용 답변                                |
 
 기타: 카탈로그(정렬 4종 × 종류 × 등급, keyset 커서) · 북마크 + **보안 등급 변경 탭** · 관리자 콘솔(수동 수집·Override·데이터 품질·AI 예산) · 오탐 이의 제기(GitHub Issue 양식 → Override).
 
@@ -89,12 +89,12 @@ pen   = 1 − 0.6 · (c − 0.6) / 0.4   (c > 0.6)      # c = 최대 일 증가�
 score = 1000 · N · A^0.5 · pen
 ```
 
-| 저장소                       | 스타   | 7일 증가       | 점수(7d) | 해석                                                  |
-| ---------------------------- | ------ | -------------- | -------- | ----------------------------------------------------- |
-| A: 소형 꾸준 성장            | 50     | +40 (균등)     | ≈ 1090   | 작은 저장소의 꾸준한 성장이 위로                      |
-| B: 대형                      | 20,000 | +300 (균등)    | ≈ 315    | 총 스타가 커도 규모 보정으로 눌림                     |
-| C: 신규 런칭 급등            | 415    | +400, 10, 5, 0 | ≈ 2693   | 3일에 415★는 실제로 뜨는 것 — 감점 후에도 1위(의도)   |
-| D: 데이터 공백(커버리지 4/7) | —      | —              | 순위 제외 | 모르는 날을 0이나 누적 차분으로 메우지 않는다         |
+| 저장소                       | 스타   | 7일 증가       | 점수(7d)  | 해석                                                |
+| ---------------------------- | ------ | -------------- | --------- | --------------------------------------------------- |
+| A: 소형 꾸준 성장            | 50     | +40 (균등)     | ≈ 1090    | 작은 저장소의 꾸준한 성장이 위로                    |
+| B: 대형                      | 20,000 | +300 (균등)    | ≈ 315     | 총 스타가 커도 규모 보정으로 눌림                   |
+| C: 신규 런칭 급등            | 415    | +400, 10, 5, 0 | ≈ 2693    | 3일에 415★는 실제로 뜨는 것 — 감점 후에도 1위(의도) |
+| D: 데이터 공백(커버리지 4/7) | —      | —              | 순위 제외 | 모르는 날을 0이나 누적 차분으로 메우지 않는다       |
 
 모르는 날은 `null`로 두고(가짜 급등 방지), 자격(최소 증가량·활동일·커버리지 80%)을 못 채우면 순위에서 제외합니다. 파라미터는 한 곳(`TREND_PARAMS`)에 두고 `params_version`을 점수와 함께 저장합니다. 상세는 [ARCHITECTURE 5장](./ARCHITECTURE.md).
 
@@ -102,24 +102,24 @@ score = 1000 · N · A^0.5 · pen
 
 판정은 **정적 규칙 엔진만** 합니다(코드는 실행하지 않음). 한 줄이라도 위험 신호면 `DANGER`, 주의 신호만 있으면 `CAUTION`, 없으면 `SAFE` — "안전 인증"이 아니라 "탐지된 위험 신호 없음"입니다. 아래 표는 코드의 `RULE_METAS`와 같은 원천입니다.
 
-| ID | 등급 | 탐지 |
-| -- | ---- | ---- |
-| `R01_REMOTE_PIPE_EXEC` | DANGER | 원격 스크립트 즉시 실행 |
-| `R02_DESTRUCTIVE_RM` | DANGER | 광범위 파괴적 삭제 |
-| `R03_SECRET_READ` | CAUTION / DANGER | 비밀 파일 읽기 |
-| `R04_NETWORK_SEND` | CAUTION | 외부 데이터 전송 |
-| `R05_SECRET_EXFIL` | DANGER | 비밀 정보 유출 의심 (R03 + R04 결합) |
-| `R06_OBFUSCATED_EXEC` | CAUTION / DANGER | 난독화된 코드 실행 |
-| `R07_DYNAMIC_EVAL` | CAUTION | 동적 코드 평가 |
-| `R08_PRIVILEGE_PERSIST` | DANGER | 권한 상승·상시 실행 등록 |
-| `R09_SHELL_PROFILE_WRITE` | DANGER | 셸 프로필 변조 |
-| `R10_CLAUDE_CONFIG_TAMPER` | DANGER | Claude 설정·권한 변조 |
-| `R11_SKILL_UNRESTRICTED_TOOLS` | CAUTION | 제한 없는 도구 권한 |
-| `R12_MCP_EXTERNAL_SERVER` | CAUTION | 외부 MCP 서버 연결 |
-| `R13_UNPINNED_PACKAGE_EXEC` | CAUTION | 버전 미고정 패키지 실행 |
-| `R14_MARKETPLACE_COMMAND_SOURCE` | CAUTION | 마켓플레이스 `command` 소스 |
-| `R15_HIDDEN_UNICODE` | CAUTION / DANGER | 숨은 유니코드 문자 (Trojan Source·Tag 문자 등) |
-| `R16_OPAQUE_BINARY` | CAUTION | 분석 불가 실행파일·읽지 못한 설정 파일 (fail-closed) |
+| ID                               | 등급             | 탐지                                                 |
+| -------------------------------- | ---------------- | ---------------------------------------------------- |
+| `R01_REMOTE_PIPE_EXEC`           | DANGER           | 원격 스크립트 즉시 실행                              |
+| `R02_DESTRUCTIVE_RM`             | DANGER           | 광범위 파괴적 삭제                                   |
+| `R03_SECRET_READ`                | CAUTION / DANGER | 비밀 파일 읽기                                       |
+| `R04_NETWORK_SEND`               | CAUTION          | 외부 데이터 전송                                     |
+| `R05_SECRET_EXFIL`               | DANGER           | 비밀 정보 유출 의심 (R03 + R04 결합)                 |
+| `R06_OBFUSCATED_EXEC`            | CAUTION / DANGER | 난독화된 코드 실행                                   |
+| `R07_DYNAMIC_EVAL`               | CAUTION          | 동적 코드 평가                                       |
+| `R08_PRIVILEGE_PERSIST`          | DANGER           | 권한 상승·상시 실행 등록                             |
+| `R09_SHELL_PROFILE_WRITE`        | DANGER           | 셸 프로필 변조                                       |
+| `R10_CLAUDE_CONFIG_TAMPER`       | DANGER           | Claude 설정·권한 변조                                |
+| `R11_SKILL_UNRESTRICTED_TOOLS`   | CAUTION          | 제한 없는 도구 권한                                  |
+| `R12_MCP_EXTERNAL_SERVER`        | CAUTION          | 외부 MCP 서버 연결                                   |
+| `R13_UNPINNED_PACKAGE_EXEC`      | CAUTION          | 버전 미고정 패키지 실행                              |
+| `R14_MARKETPLACE_COMMAND_SOURCE` | CAUTION          | 마켓플레이스 `command` 소스                          |
+| `R15_HIDDEN_UNICODE`             | CAUTION / DANGER | 숨은 유니코드 문자 (Trojan Source·Tag 문자 등)       |
+| `R16_OPAQUE_BINARY`              | CAUTION          | 분석 불가 실행파일·읽지 못한 설정 파일 (fail-closed) |
 
 **알려진 상한**: 참조 깊이 1까지만 추적, 문자열 조립·변수 간접 참조로 만든 명령은 못 잡고, SKILL.md 자연어 지시의 의도는 판단하지 않습니다(사이트 "방법론" 페이지와 면책 문구에 명시). 규칙마다 양성·음성 테스트와 100KB 적대 입력 ReDoS 테스트가 있습니다.
 
@@ -159,12 +159,12 @@ Swagger: `http://localhost:3000/api/docs`. 외부 키(Anthropic·Voyage) 없이�
 
 ## 환경변수 (이름만 — 값은 `.env` / 플랫폼 시크릿)
 
-| 대상 | 변수 |
-| ---- | ---- |
-| backend | `DATABASE_URL` `DIRECT_URL` `JWT_SECRET` `CORS_ORIGINS` `TRUST_PROXY` `DEMO_ADMIN_READONLY` `AI_BASE_URL` `INTERNAL_API_TOKEN` `GH_DISPATCH_TOKEN` `GH_DISPATCH_REPO` `GH_DISPATCH_WORKFLOW` `PORT` |
+| 대상                   | 변수                                                                                                                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| backend                | `DATABASE_URL` `DIRECT_URL` `JWT_SECRET` `CORS_ORIGINS` `TRUST_PROXY` `DEMO_ADMIN_READONLY` `AI_BASE_URL` `INTERNAL_API_TOKEN` `GH_DISPATCH_TOKEN` `GH_DISPATCH_REPO` `GH_DISPATCH_WORKFLOW` `PORT`                                 |
 | batch (GitHub Actions) | `DATABASE_URL` `DIRECT_URL` `AI_BASE_URL` `INTERNAL_API_TOKEN` `GITHUB_TOKEN_INGEST`(시크릿명 `INGEST_GH_TOKEN`) `MAX_TRACKED_REPOS` `MAX_ITEMS_PER_REPO` `GITHUB_CORE_RESERVE` `EXTERNAL_STAR_SOURCE` `EXTERNAL_STAR_SOURCE_UNTIL` |
-| ai | `AI_DATABASE_URL` `INTERNAL_API_TOKEN` `ANTHROPIC_API_KEY` `VOYAGE_API_KEY` `SUMMARY_MODEL` `ANSWER_MODEL` `EMBED_MODEL` `RERANK_MODEL` `DAILY_AI_BUDGET_USD` `AI_BUDGET_SPLIT` `MODEL_PRICES` `APP_ENV` |
-| frontend (Vercel) | `VITE_API_BASE_URL` `VITE_DEMO_ADMIN_READONLY` `VITE_ISSUES_REPO` |
+| ai                     | `AI_DATABASE_URL` `INTERNAL_API_TOKEN` `ANTHROPIC_API_KEY` `VOYAGE_API_KEY` `SUMMARY_MODEL` `ANSWER_MODEL` `EMBED_MODEL` `RERANK_MODEL` `DAILY_AI_BUDGET_USD` `AI_BUDGET_SPLIT` `MODEL_PRICES` `APP_ENV`                            |
+| frontend (Vercel)      | `VITE_API_BASE_URL` `VITE_DEMO_ADMIN_READONLY` `VITE_ISSUES_REPO`                                                                                                                                                                   |
 
 ## 테스트
 
